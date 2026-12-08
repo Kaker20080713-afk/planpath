@@ -72,12 +72,12 @@ button:disabled{opacity:.5;cursor:wait}
 </style>
 <main class="band"><div class="wrap app">
 <section class="view" id="v-goal">
-  <div class="panel acb"><button type="button" class="acbtn" data-go="books"><b>📚 参考書を追加・変更</b><small>表紙を撮って登録・名前で探す・過去問の設定</small></button><button type="button" class="acbtn" id="acPlan"><b>✨ 計画を作り直す</b><small>AI・ChatGPT・自動で作成</small></button></div>
+  <div class="panel acb"><button type="button" class="acbtn" data-go="books"><b>📚 参考書を追加・変更</b><small>表紙を撮って登録・名前で探す・過去問の設定</small></button><button type="button" class="acbtn" id="acPlan"><b>🎯 志望校から計画を作る</b><small>志望校を決めて、合格から逆算</small></button></div>
   <div class="panel">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>アカウント・目標</h2><button type="button" class="ghost" id="nmEdit" style="min-height:36px;font-size:13px;border-radius:999px">名前を変える</button></div>
     <div class="row" style="margin-top:0">
-      <label class="f" style="grid-column:1/-1">志望校<input id="school" placeholder="〇〇大学"></label>
-      <button type="button" class="ghost" data-rechoose style="grid-column:1/-1;min-height:40px">志望校から計画を作り直す</button>
+      <label class="f" style="grid-column:1/-1">志望校<input id="school" class="bigin" placeholder="志望校（〇〇大学）"></label>
+      <button type="button" class="pri bigplan" data-rechoose style="grid-column:1/-1">🎯 志望校から計画を作る</button>
       <label class="f" style="grid-column:1/-1">受験タイプ<select id="etype"><option value="">選ばない</option><option>国立理系</option><option>国立文系</option><option>私立理系</option><option>私立文系</option></select></label>
       <label class="f">志望レベル<select id="target"></select></label>
       <label class="f">今のレベル<select id="cur"></select></label>
@@ -225,8 +225,8 @@ button:disabled{opacity:.5;cursor:wait}
 </section>
 <section class="view" id="v-plan">
   <div class="plan" style="margin-top:0">
-    <div class="ph"><h2>計画</h2><div style="display:flex;gap:6px"><button type="button" class="ghost" id="copy">コピー</button><button type="button" class="plusb" id="mkOpen" aria-label="計画を作る">＋</button></div></div>
-  <div class="ai" id="mkPlan" hidden style="margin:0 0 16px">
+    <div class="ph"><h2>計画</h2><div style="display:flex;gap:6px"><button type="button" class="ghost" id="copy">コピー</button></div></div>
+  <div class="ai" id="mkPlan" hidden style="display:none!important">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2>計画を作る</h2><button type="button" class="rm" id="mkClose" aria-label="閉じる" style="position:static">×</button></div>
     <p>持っている参考書（<button type="button" class="lnk" data-go="books">参考書を追加・変更</button>）・試験日・使える時間・苦手教科をもとに、どの本をいつから何周やるかをAIが決めます。毎週の確認テスト日も入ります。</p>
     <div class="acts">
@@ -834,6 +834,7 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .mtadd2{display:block;width:100%;min-height:44px;margin-top:6px;border-radius:14px!important;border:1.5px dashed color-mix(in srgb,var(--sc) 55%,#fff)!important;color:color-mix(in srgb,var(--sc) 75%,#000)!important;background:#fff!important;font-weight:800;font-size:14px}
 .mtadd{flex:none;width:44px;height:60px;border-radius:12px!important;border:1.5px dashed color-mix(in srgb,var(--sc) 50%,#fff)!important;color:var(--sc)!important;font-size:22px;font-weight:900;background:#fff!important;align-self:flex-end}
 
+.bigplan{width:100%;min-height:64px;font-size:18px;font-weight:900;border-radius:16px}.bigin{min-height:56px;font-size:18px}.bigcta h2{font-size:20px}.bigcta p{margin:6px 0 12px;line-height:1.6}
 .plusb{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%!important;background:var(--navy)!important;color:#fff!important;border:0!important;font-size:22px;font-weight:900;line-height:1}
 .lnk{all:unset;cursor:pointer;color:var(--indigo);font-weight:800}
 .backl{display:block;margin:0 0 10px;font-size:14px}
@@ -2002,8 +2003,8 @@ function roadHTML(r,full){if(!r)return '';const H=m=>Math.round(m/60).toLocaleSt
     <div class="roadd"><div><small>共通テスト</small><b>${S.subj.some(s=>CTKEY[s]&&((S.ct||{}).parts||{})[CTKEY[s][0]]?.on)?fmtD(ctDate()):'—'}</b></div><div><small>本番（目安）</small><b>${fmtD(S.end)}</b></div><div><small>あと</small><b>${Math.max(0,Math.round((parse(S.end)-parse(TODAY))/864e5))}<i>日</i></b></div></div>
     <ol class="roadp">${r.ph.map(([t,a,z,bs])=>`<li><div class="rpt"><b>${esc(t)}</b><small>${fmtD(a)}〜${fmtD(z)}</small></div>${full?`<div class="rpb">${bs.slice(0,12).map(b=>cover(b,'xs')).join('')}${bs.length>12?`<small>ほか${bs.length-12}冊</small>`:''}</div>`:''}</li>`).join('')}<li><div class="rpt"><b>🌸 合格</b><small>${fmtD(S.end)}</small></div></li></ol>
     <div class="roadn ${v[0]}"><div><small>合格までに必要な勉強</small><b>約${H(r.need)}時間</b></div><div><small>使える時間</small><b>約${H(r.avail)}時間</b></div></div><p class="roadv ${v[0]}">${v[1]}</p></div>`}
-function renderRoadmap(){const el=$('#roadmap');if(!el)return;if(!S.univ||!S.plan){el.innerHTML=S.plan?'':'';el.hidden=!S.univ;return}
-  el.hidden=false;el.innerHTML=`<div class="panel">${roadHTML(roadInfo(S.plan,X),false)}<button type="button" class="ghost" data-rechoose style="width:100%;margin-top:10px">志望校・レベルを変える</button></div>`}
+function renderRoadmap(){const el=$('#roadmap');if(!el)return;if(!S.univ||!S.plan){el.hidden=false;el.innerHTML=`<div class="panel bigcta"><h2>志望校から計画を作る</h2><p>志望校と今の偏差値を入れるだけで、合格までの参考書・日ごとの勉強・過去問の時期まで逆算します。</p><button type="button" class="pri bigplan" data-rechoose>🎯 志望校を決めて計画を作る</button></div>`;return}
+  el.hidden=false;el.innerHTML=`<div class="panel">${roadHTML(roadInfo(S.plan,X),false)}<button type="button" class="pri bigplan" data-rechoose style="margin-top:12px">🎯 志望校から計画を作り直す</button></div>`}
 
 /* ふだんの予定 → 曜日ごとの勉強時間 */
 const defSch=()=>({wake:'06:30',sleep:'23:30',wakeWe:'08:00',sleepWe:'24:00',commute:30,school:{on:true,d:[1,2,3,4,5],f:'08:30',t:'16:00'},club:{on:false,d:[1,2,3,4,5],f:'16:00',t:'18:30'},juku:{on:false,d:[2,4],f:'19:00',t:'21:30'},job:{on:false,d:[6],f:'10:00',t:'15:00'}});
@@ -2055,7 +2056,7 @@ function renderOb(){
   if(st===8){const r=obSim(),dt=obTargetDates(),bak=JSON.stringify(S);let body='';try{obApply();S.plan=autoPlan();body=roadHTML(r,true)}catch(e){}S=JSON.parse(bak);
     h=`<h2>合格までの<span class="hl">逆算プラン</span></h2><p class="obhint">${esc(OB.U.name)}${OB.U.fac?' '+esc(OB.U.fac):''}（${esc(OB.U.grp)}）・${LVN[OB.target]}レベル・偏差値の平均 ${Math.round(OB.subj.reduce((a,s)=>a+(OB.dev[s]||50),0)/Math.max(1,OB.subj.length))}から</p>
     <label class="obfrom">本番の日（目安。わかれば直してください）<input type="date" id="obEnd" class="obdate" style="margin:0" value="${dt.end}" min="${TODAY}"></label>${body}
-    <p class="obhint">参考書は${r?r.books.length:0}冊。あとから「計画」タブで入れかえたり、分量・周回を変えたりできます</p><p class="obhint">偏差値ごとの始める本・周回・過去問の時期は、塾や予備校、合格体験記などで広く言われる進め方を参考に作った目安です。人によって合う進め方は違うので、あとから自由に変えてください。</p>${nx(sample?'AIで仕上げて始める':'この計画で始める',1)}`}
+    <p class="obhint">参考書は${r?r.books.length:0}冊。あとから「計画」タブで入れかえたり、分量・周回を変えたりできます</p><p class="obhint">偏差値ごとの始める本・周回・過去問の時期は、塾や予備校、合格体験記などで広く言われる進め方を参考に作った目安です。人によって合う進め方は違うので、あとから自由に変えてください。</p>${nx('この計画で始める',1)}`}
   if(st===9){const nm=OB.nick||'あなた',k=OB.k||0,its=[[`${OB.U?esc(OB.U.name):'志望校'}の科目を決める`,'個別試験と共通テストの科目から、やる教科を決めます'],['合格レベルまでのルートを決める',`今の実力から${LVN[OB.target]}レベルまで、順番に参考書を並べます`],['毎日の計画とカレンダーを作る',`ふだんの予定から出した1週間 約${(OB.dayH||[]).reduce((a,b)=>a+b,0)}時間に合わせ、過去問の時期も入れます`]];
     $('#obBody').innerHTML=`<div class="bld"><b class="bldp">${OB.pct||0}<i>%</i></b><p>${esc(nm)}さん専用の計画を作っています</p><div class="bldl">${its.map(([a,b],i)=>`<div class="${i<k?'ok':i===k?'run':''}"><span class="bldc">${i<k?'✓':''}</span><div><b>${i+1}. ${a}</b><small>${esc(b)}</small></div></div>`).join('')}</div></div>`;return}
   $('#obBody').innerHTML=`<div class="obdots">${dots}</div>`+h+(st&&!(OB.re&&st===2)?`<button type="button" class="fclose" data-obback>戻る</button>`:`<button type="button" class="fclose" data-ob="close">${OB.re?'やめる':'あとで'}</button>`);
@@ -2066,7 +2067,7 @@ function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save(
   OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb()}
 function obFinish(){
   obApply();S.onboarded=true;S.done={};save();$('#ob').hidden=true;syncCtl();renderRoute();renderMe();renderPast();
-  if(sample){S.plan=autoPlan();save();renderOut();openMk();aiPlan()}else{S.plan=autoPlan();S.done={};save();renderOut();go('today');toast('合格までの計画ができました')}
+  S.plan=autoPlan();S.done={};save();renderOut();go('today');toast('合格までの計画ができました')
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-rechoose]')){onboard(true);return}
@@ -2562,8 +2563,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
 window.addEventListener('hashchange',show);
 const go=v=>{if(location.hash==='#'+v)show();else location.hash=v};
 
-function openMk(){go('plan');setTimeout(()=>{const m=$('#mkPlan');m.hidden=false;m.scrollIntoView({behavior:'smooth',block:'start'})},60)}
-document.addEventListener('click',e=>{const id=e.target.id;if(id==='mkOpen'||id==='acPlan'||e.target.closest('#acPlan')){const m=$('#mkPlan');if(id==='mkOpen'&&!m.hidden){m.hidden=true;return}openMk();return}if(id==='mkClose'){$('#mkPlan').hidden=true}});
+function openMk(){onboard(true)}
+document.addEventListener('click',e=>{const id=e.target.id;if(id==='mkOpen'||id==='acPlan'||e.target.closest('#acPlan')){openMk();return}if(id==='mkClose'){$('#mkPlan').hidden=true}});
 /* ---------- できなかった分を今日からの予定に自動で組み直す ---------- */
 function autoRebase(){if(!S.plan||!S.plan.items||S.rebased===TODAY)return;try{const X0=expand();
   const missed=X0.days.filter(p=>p.date<TODAY).flatMap(p=>p.tasks).filter(t=>!S.done[t.id]);S.rebased=TODAY;if(!missed.length){save();return}
