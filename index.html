@@ -136,7 +136,6 @@ button:disabled{opacity:.5;cursor:wait}
     <h2 style="margin-bottom:12px">参考書を追加</h2>
     <div class="ways">
       <label class="scanbtn big"><input type="file" id="scanFile" accept="image/*" capture="environment" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 17a4 4 0 100-8 4 4 0 000 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>表紙を撮ってAIで登録</b><small>書名・分量・周回・1日の時間まで自動で出します</small></span></label>
-      <label class="scanbtn"><input type="file" id="scanPick" accept="image/*" multiple hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>写真から選ぶ</b><small>表紙＋目次など最大4枚</small></span></label>
     </div>
     <input id="bkSearch" class="srch" placeholder="名前で探す（例：ターゲット、青チャート）" aria-label="参考書を名前で探す">
     <div id="bkRes"></div>
@@ -1722,7 +1721,7 @@ function photoStrip(){return scanUrls.length?`<div class="strip">${scanUrls.map(
 function moreBtns(){return `<div class="morebtns"><label class="ghost lbtn"><input type="file" accept="image/*" capture="environment" hidden data-addph>＋ 目次・最後のページも撮る</label><button type="button" class="ghost" id="sRetry">もう一度読む</button><button type="button" class="ghost" id="sCancel">やめる</button></div>`}
 function addPhotos(files){for(const f of files){if(scanPhotos.length>=4){scanPhotos.shift();URL.revokeObjectURL(scanUrls.shift())}scanPhotos.push(f);scanUrls.push(URL.createObjectURL(f))}scanRead()}
 $('#scanFile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;scanPhotos=[];scanUrls.forEach(u=>URL.revokeObjectURL(u));scanUrls=[];addPhotos(fs)});
-$('#scanPick').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;scanPhotos=[];scanUrls.forEach(u=>URL.revokeObjectURL(u));scanUrls=[];addPhotos(fs.slice(0,4))});
+
 document.addEventListener('change',e=>{if(!('addph' in (e.target.dataset||{})))return;const fs=[...e.target.files];e.target.value='';if(fs.length)addPhotos(fs)});
 document.addEventListener('click',e=>{
   if(e.target.id==='sRetry'){scanRead();return}
