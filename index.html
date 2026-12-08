@@ -861,6 +861,7 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .mkv em{font-style:normal;font-size:10.5px;color:var(--sub);margin-left:4px;font-weight:700}
 .mkrow{display:grid;grid-template-columns:3.6em 1fr 1fr 1fr;gap:4px;align-items:center}.mkrow span{font-size:12px;font-weight:900;color:color-mix(in srgb,var(--sc) 72%,#000)}.mkrow input{min-height:38px;padding:2px 6px;font-size:14px}
 .mkin{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
+.mkj button{min-height:40px;min-width:44px;padding:4px 12px;font-weight:900}
 .rmt{display:grid;gap:2px;padding:4px 0}.rmln{position:relative;height:64px}.rmln .rmb{top:2px;height:36px}
 .rmnm{position:absolute;top:41px;font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15;color:color-mix(in srgb,var(--sc) 70%,#000)}.rmnm small{display:block;font-size:9.5px;font-weight:700;color:var(--sub)}
 .rmr{min-height:0!important}
@@ -1307,8 +1308,8 @@ function autoPlan(prog={}){
   const p0=parse(planStart()),end=parse(S.end),span=Math.round((end-p0)/864e5);
   const rv=Math.min(21,Math.max(3,Math.round(span*.12))),last=addD(end,-1-rv),len=Math.max(1,Math.round((last-p0)/864e5));
   // 志望校から逆算：参考書は過去問の時期までに終わらせ、そのあと過去問に集中する
-  const REV=!!S.univ,lenOf=s=>{if(!REV)return Math.max(1,Math.round((last-p0)/864e5));const pre=preDays(devOf(s),'u'),bE=new Date(Math.min(+last,Math.max(+addD(p0,Math.round(span*.55)),+addD(end,-pre+20))));return Math.max(1,Math.round((bE-p0)/864e5))},bEnd=REV?new Date(Math.min(+last,Math.max(+addD(p0,Math.round(span*.55)),+addD(end,-120+20)))):last,lenB=Math.max(1,Math.round((bEnd-p0)/864e5));
-  const pastFrom=b=>{if(!REV)return p0;const s=b.kind==='ct'?addD(parse(ctDate()),-preDays(devOf(b.s),'ct')):addD(end,-preDays(devOf(b.s),'u'));return s>p0?s:p0};
+  const REV=!!S.univ,lenOf=s=>{if(!REV)return Math.max(1,Math.round((last-p0)/864e5));const pre=pastStart(devOf(s),S.target),bE=new Date(Math.min(+last,Math.max(+addD(p0,Math.round(span*.55)),+addD(end,-pre+20))));return Math.max(1,Math.round((bE-p0)/864e5))},bEnd=REV?new Date(Math.min(+last,Math.max(+addD(p0,Math.round(span*.55)),+addD(end,-120+20)))):last,lenB=Math.max(1,Math.round((bEnd-p0)/864e5));
+  const pastFrom=b=>{if(!REV)return p0;const s=b.kind==='ct'?addD(parse(ctDate()),-preDays(devOf(b.s),'ct')):addD(end,-pastStart(devOf(b.s),S.target));return s>p0?s:p0};
   const items=[];
   books().filter(b=>b.on&&S.subj.includes(b.s)&&(b.kind==='ct'||b.kind==='univ')).forEach(b=>{let en=b.endDate&&okDate(b.endDate)?b.endDate:ymd(addD(end,-1));if(en<ymd(p0))en=ymd(p0);
     let sf=ymd(pastFrom(b));if(sf>en)sf=en;items.push({id:b.id,start:sf,end:en,rounds:b.rounds,off:prog[b.id]||0})});
@@ -1915,6 +1916,7 @@ const devFromCur=c=>[0,42,52,60,68][c]||50;
 const BOOKLOW=[0,40,50,58,65];
 const devOf=s=>{const d=(S.dev||{})[s];return d>0?d:devFromCur(S.cur||2)};
 const preDays=(d,kind)=>kind==='ct'?(d>=65?160:d>=60?140:d>=55?110:75):(d>=70?270:d>=65?240:d>=60?200:d>=55?160:d>=50?135:120);
+const pastStart=(d,target)=>devLv(d)>target?9999:preDays(d,'u'); // 志望レベルより実力が上の教科は、参考書を飛ばして今日から過去問
 const roundsFor=(b,d)=>{const base=defRounds(b),m=d-BOOKLOW[b.lv||2];if(/共通テスト|過去問|リスニング/.test(b.cat))return 1;return Math.max(1,Math.min(3,base+(m<0?1:0)-(m>=8?1:0)))};
 function routeFor(U,dev,target){const {niji,ct}=univSubjects(U),u=univFind(U.name),R=U.grp==='理系',out=[];
   [...new Set(niji.concat(ct))].forEach(s=>{const inN=niji.includes(s),cap=inN?target:Math.min(target,2),d=(dev&&dev[s])||50,lo=devLv(d);
@@ -1980,7 +1982,7 @@ function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=
   // 過去問：共テ（使う科目）と志望校の赤本
   S.plan=null;Object.keys(CTP).forEach(s=>CTP[s].forEach(([k,l,d])=>{const on=ct.includes(s),p=((S.ct||{}).parts||{})[k];if(on||(p&&p.on))ctSet(k,s,l,d,on,6,1)}));
   S.custom=S.custom.filter(b=>{if(b.kind==='univ'){delete S.sel[b.id];return false}return true});
-  niji.forEach(sj=>univAdd(U.name,sj,S.target>=4?7:5,nijiMin(sj,S.type)));
+  niji.forEach(sj=>univAdd(U.name,sj,S.target>=4?8:6,nijiMin(sj,S.type)));
 }
 function obSim(){const bak=JSON.stringify(S);let r=null;try{obApply();S.plan=autoPlan();r=roadInfo(S.plan,expand())}catch(e){console.error(e)}S=JSON.parse(bak);return r}
 /* 合格までの道のり（計画から段階を読み取る） */
@@ -2025,11 +2027,11 @@ function obDayHTML(){const H=OB.dayH,tot=H.reduce((a,b)=>a+b,0);
   <p class="obhint">1週間で 約${tot}時間</p>`}
 function obDevHTML(){const end=obTargetDates().end;OB.dev=OB.dev||{};
   const rows=OB.subj.map(s=>{const v=OB.dev[s]||50,lo=devLv(v),pre=preDays(v,'u');
-    const note=lo>OB.target?`参考書は飛ばして、${fmtD(ymd(addD(parse(end),-pre)))}ごろから過去問が中心`:`Lv${lo}（${LVN[lo]}）の本から。過去問は${fmtD(ymd(addD(parse(end),-pre)))}ごろから`;
+    const note=lo>OB.target?`志望レベルより実力が上なので、参考書は飛ばして今日から過去問が中心`:`Lv${lo}（${LVN[lo]}）の本から。過去問は${fmtD(ymd(addD(parse(end),-pre)))}ごろから`;
     return `<div class="dvr" style="${scv(s)}"><div class="dvh"><b>${esc(s)}</b><div class="dvs"><button type="button" data-obdev="${esc(s)}:-5" aria-label="5下げる">−5</button><button type="button" data-obdev="${esc(s)}:-1" aria-label="1下げる">−</button><input type="number" inputmode="decimal" min="25" max="85" step="1" value="${v}" data-obdevin="${esc(s)}" aria-label="${esc(s)}の偏差値"><button type="button" data-obdev="${esc(s)}:1" aria-label="1上げる">＋</button><button type="button" data-obdev="${esc(s)}:5" aria-label="5上げる">＋5</button></div></div><small>${esc(note)}</small></div>`}).join('');
   return `<h2>いまの偏差値は？</h2><p class="obhint">教科ごとに、直近の模試の偏差値を入れてください（1きざみで直せます）。わからない教科は今の手ごたえで。実力に合わせて、始める本・周回数・過去問の時期が変わります</p>
   <div class="dvq"><small>まとめて決める</small><div class="chips">${[[42,'基礎から'],[52,'標準'],[60,'やや難'],[68,'難問もOK']].map(([v,t])=>`<button type="button" data-obdevall="${v}">${t}</button>`).join('')}</div></div>
-  <div class="dvl">${rows}</div><button type="button" class="pri obn" data-obnext>次へ</button>`}
+  <div class="dvl">${rows}</div><p class="obhint" style="text-align:left">過去問に入る目安：公開されている情報では「基礎が固まったら過去問へ」「夏に1年分解いて現状を確かめる」「国公立は11月ごろから本格的に」といった考え方が多く、偏差値の数字ではっきり決まっているわけではありません。ここでは、志望レベルより実力が上の教科は参考書を飛ばして過去問から、という自前の目安にしています。</p><button type="button" class="pri obn" data-obnext>次へ</button>`}
 function renderOb(){
   const st=OB.step,dots=[...Array(OBN-1)].map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join(''),nx=(t,ok)=>`<button type="button" class="pri obn" data-obnext${ok?'':' disabled'}>${t}</button>`;
   let h='';
@@ -2107,7 +2109,7 @@ document.addEventListener('click',e=>{
     OB.step++}
   renderOb()});
 document.addEventListener('input',e=>{if(e.target.id==='obQ')obHits(e.target.value);
-  if(e.target.dataset&&e.target.dataset.obdevin){const v=parseFloat(e.target.value);if(v>=25&&v<=85){OB.dev[e.target.dataset.obdevin]=Math.round(v*10)/10;const n=e.target.closest('.dvr').querySelector('small'),s=e.target.dataset.obdevin,lo=devLv(v),pre=preDays(v,'u'),end=obTargetDates().end;n.textContent=lo>OB.target?`参考書は飛ばして、${fmtD(ymd(addD(parse(end),-pre)))}ごろから過去問が中心`:`Lv${lo}（${LVN[lo]}）の本から。過去問は${fmtD(ymd(addD(parse(end),-pre)))}ごろから`}}
+  if(e.target.dataset&&e.target.dataset.obdevin){const v=parseFloat(e.target.value);if(v>=25&&v<=85){OB.dev[e.target.dataset.obdevin]=Math.round(v*10)/10;const n=e.target.closest('.dvr').querySelector('small'),s=e.target.dataset.obdevin,lo=devLv(v),pre=preDays(v,'u'),end=obTargetDates().end;n.textContent=lo>OB.target?`志望レベルより実力が上なので、参考書は飛ばして今日から過去問が中心`:`Lv${lo}（${LVN[lo]}）の本から。過去問は${fmtD(ymd(addD(parse(end),-pre)))}ごろから`}}
   if(e.target.id==='obUq'){OB.q=e.target.value;$('#obUl').innerHTML=obUnivList()}
   if(e.target.id==='obEnd'&&okDate(e.target.value)&&e.target.value>TODAY){OB.end=e.target.value;clearTimeout(OB.tm);OB.tm=setTimeout(()=>{const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy},500)}});
 document.addEventListener('change',e=>{const sv=e.target.dataset&&e.target.dataset.schv,so=e.target.dataset&&e.target.dataset.scho;
@@ -2571,6 +2573,9 @@ function autoRebase(){if(!S.plan||!S.plan.items||S.rebased===TODAY)return;try{co
   save();setTimeout(()=>toast(`できなかった${missed.length}件を、今日からの予定に組み直しました`),800)}catch(e){}}
 /* ---------- 模試の記録 ---------- */
 const JDG=['A','B','C','D','E'];
+// 主な全国模試（名前は目安。一覧にないものは「その他」で入れる）
+const MOCKS=[['河合塾',['全統共通テスト模試','全統記述模試','全統マーク模試','全統高2模試','全統高1模試']],['駿台',['駿台全国模試','駿台・ベネッセ 共通テスト模試','駿台・ベネッセ 記述模試']],['ベネッセ',['進研模試 総合学力テスト','進研模試 ドッキング判定模試']],['東進',['共通テスト本番レベル模試','全国統一高校生テスト','大学別本番レベル模試']],['代ゼミ',['代ゼミ 共通テスト模試','代ゼミ 記述模試']],['Z会',['Z会 共通テスト模試','Z会 記述模試']]];
+const JDGT={A:'合格可能性80%以上',B:'60%',C:'40%',D:'20%',E:'20%未満'};
 const latestMock=()=>(S.mock||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).pop();
 const mockOn=k=>(S.mockPlan||[]).filter(m=>m.date===k);
 /* 最新の模試で偏差値を更新し、残りの計画を組み直す（進んだ分は残す） */
@@ -2597,16 +2602,18 @@ function renderMock(){const el=$('#mock');if(!el)return;const L=(S.mock||[]).sli
     rev=`<div class="mkrev${done?' ok':''}"><b>${done?'✓ 最新の模試（'+esc(lm.name)+'）は計画に反映ずみ':'最新の模試（'+esc(lm.name)+'）を計画に使う'}</b>
       ${ch.length?`<div class="mkv">${ch.map(c=>`<span style="${scv(c.s)}">${esc(c.s)} ${done?'':c.o+'→'}<b>${c.n}</b>${done?'':c.n>c.o+.4?' ↑':c.n<c.o-.4?' ↓':''}</span>`).join('')}</div>`:'<small>いま選んでいる教科の偏差値が入っていません</small>'}
       ${done?'':diff.length?`<small>偏差値が変わった教科は、始める本のレベル・周回数・過去問を始める時期が変わります。進んだ分は残ります。</small><button type="button" class="pri" data-mkrev style="width:100%;margin-top:8px">${S.univ?'この偏差値で計画を見直す':'この偏差値を記録する'}</button>`:'<small>いまの設定と同じ偏差値です。見直しは要りません。</small>'}
-      ${lm.j?`<small>志望校の判定：<b>${esc(lm.j)}</b>${/[DE]/.test(lm.j)?'。判定が低めなので、過去問の前に弱い教科の基礎を見直すのがおすすめです。':''}</small>`:''}</div>`}
+      ${lm.j?`<small>志望校の判定：<b>${esc(lm.j)}</b>（${JDGT[lm.j]||''}）${/[DE]/.test(lm.j)?'。判定が低めなので、過去問の前に弱い教科の基礎を見直すのがおすすめです。':''}</small>`:''}</div>`}
   const mp=(S.mockPlan||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).filter(m=>m.date>=TODAY);
   el.innerHTML=`<h3>模試の記録</h3>${chart}${rev}${L.slice().reverse().map((m,i)=>`<div class="mkr"><div><b>${esc(m.name)}</b><small>${fmtD(m.date)}${m.j?' ・判定 '+esc(m.j):''}</small></div><div class="mkv">${Object.entries(m.dev).map(([sb,v])=>{const s=(m.sc||{})[sb];return `<span style="${scv(sb)}">${esc(sb)} <b>${v}</b>${s?`<em>${s[0]}/${s[1]}点</em>`:''}</span>`}).join('')}</div><button type="button" class="rm" data-mkdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px">模試の偏差値を入れると、教科ごとの伸びがグラフになり、計画にも使えます</p>'}
-    <details class="badd"><summary>＋ 模試の結果を追加</summary><div class="baddf"><input id="mkN" placeholder="模試の名前（例：全統記述模試）" maxlength="20"><input type="date" id="mkD" value="${TODAY}">
-      <label class="f">志望校の判定（わかれば）<select id="mkJ"><option value="">入れない</option>${JDG.map(j=>`<option>${j}</option>`).join('')}</select></label>
+    <details class="badd"><summary>＋ 模試の結果を追加</summary><div class="baddf"><label class="f">模試を選ぶ<select id="mkN"><option value="">選んでください</option>${MOCKS.map(([g,L])=>`<optgroup label="${g}">${L.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')}<option value="__other">その他（名前を入れる）</option></select></label><input id="mkN2" placeholder="模試の名前" maxlength="20" hidden><label class="f">受けた日<input type="date" id="mkD" value="${TODAY}"></label>
+      <div class="f">志望校の判定（わかれば選ぶ）<div class="chips mkj" id="mkJ" data-v="">${JDG.map(j=>`<button type="button" data-mkj="${j}" aria-pressed="false">${j}</button>`).join('')}<button type="button" data-mkj="" aria-pressed="true">なし</button></div><small class="note" style="margin:0">A=合格可能性80%以上／B=60%／C=40%／D=20%／E=20%未満（目安。模試ごとに決め方は違います）</small></div>
       <div class="mkin">${S.subj.map(sb=>`<div class="mkrow" style="${scv(sb)}"><span>${esc(sb)}</span><input type="number" inputmode="decimal" min="20" max="90" step="0.1" data-mks="${esc(sb)}" placeholder="偏差値"><input type="number" inputmode="numeric" min="0" step="1" data-mkp="${esc(sb)}" placeholder="得点"><input type="number" inputmode="numeric" min="1" step="1" data-mkf="${esc(sb)}" placeholder="満点"></div>`).join('')}</div><p class="note" style="margin:0">得点・満点は書かなくてもOKです</p><button type="button" class="pri" id="mkAdd">記録する</button></div></details>
     <h3 style="margin-top:16px;font-size:16px">次の模試の予定</h3>
     ${mp.map(m=>`<div class="bli"><b>${esc(m.name)}</b><span>${fmtD(m.date)}（あと${Math.round((parse(m.date)-parse(TODAY))/864e5)}日）</span><button type="button" class="rm" data-mpdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px;margin:4px 0">まだありません</p>'}
     <details class="badd"><summary>＋ 模試の予定を入れる</summary><div class="baddf"><input id="mpN" placeholder="模試の名前" maxlength="20"><input type="date" id="mpD" min="${TODAY}"><p class="note" style="margin:0">模試の日程は毎年かわります。申し込んだ模試の案内で日付を確かめて入れてください。入れると、カレンダーに「模試」と出ます。</p><button type="button" class="pri" id="mpAdd">予定に入れる</button></div></details>`}
-document.addEventListener('click',e=>{const d=e.target.closest('[data-mkdel]');if(d){S.mock=(S.mock||[]).filter(m=>m.id!==d.dataset.mkdel);save();renderMock();return}
+document.addEventListener('change',e=>{if(e.target.id==='mkN'){const o=$('#mkN2');if(o)o.hidden=e.target.value!=='__other'}});
+document.addEventListener('click',e=>{const jb=e.target.closest('[data-mkj]');if(jb){const w=$('#mkJ');w.dataset.v=jb.dataset.mkj;w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===jb));return}
+  const d=e.target.closest('[data-mkdel]');if(d){S.mock=(S.mock||[]).filter(m=>m.id!==d.dataset.mkdel);save();renderMock();return}
   const pd=e.target.closest('[data-mpdel]');if(pd){S.mockPlan=(S.mockPlan||[]).filter(m=>m.id!==pd.dataset.mpdel);save();renderMock();if(S.plan)renderCal(S.plan);return}
   if(e.target.closest('[data-mkrev]')){const had=!!S.plan,lines=reviseByMock();toast(lines&&lines.length?`偏差値を更新${had?'して、計画を見直しました':'しました'}（${lines.slice(0,2).join('、')}${lines.length>2?'ほか':''}）`:'見直しました');return}
   if(e.target.id==='mpAdd'){const n=($('#mpN').value||'').trim()||'模試',dt=$('#mpD').value;if(!okDate(dt)){toast('日付を入れてください');return}
@@ -2614,7 +2621,8 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-mkdel]');i
   if(e.target.id==='mkAdd'){const dev={},sc={};document.querySelectorAll('[data-mks]').forEach(i=>{const v=parseFloat(i.value),s=i.dataset.mks;if(v>=20&&v<=90)dev[s]=Math.round(v*10)/10;
       const pt=parseFloat(document.querySelector(`[data-mkp="${s}"]`).value),fl=parseFloat(document.querySelector(`[data-mkf="${s}"]`).value);if(pt>=0&&fl>0&&pt<=fl)sc[s]=[Math.round(pt*10)/10,Math.round(fl)]});
     if(!Object.keys(dev).length){toast('偏差値を1つ以上入れてください');return}const date=okDate($('#mkD').value)?$('#mkD').value:TODAY;
-    S.mock=(S.mock||[]).concat({id:'k'+Date.now().toString(36),name:($('#mkN').value.trim()||'模試').slice(0,20),date,dev,sc,j:$('#mkJ').value||''});save();renderMock();toast('模試の結果を記録しました。下の「計画に使う」で計画を見直せます')}});
+    const mv=$('#mkN').value;if(!mv){toast('模試を選んでください');return}const mname=mv==='__other'?($('#mkN2').value.trim()||'模試'):mv;
+    S.mock=(S.mock||[]).concat({id:'k'+Date.now().toString(36),name:mname.slice(0,24),date,dev,sc,j:$('#mkJ').dataset.v||''});save();renderMock();toast('模試の結果を記録しました。下の「計画に使う」で計画を見直せます')}});
 autoRebase();
 syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();
 connect();
