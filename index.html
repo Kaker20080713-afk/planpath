@@ -266,11 +266,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .tabs button[aria-current=page]::before{content:"";width:28px;height:3px;border-radius:2px;background:var(--indigo);margin-top:-6px;margin-bottom:2px}
 .say.light{background:var(--card);border:1.5px solid var(--line);color:var(--ink);margin-top:14px}
 </style>
-<button type="button" class="focusbtn" id="focusOpen"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>集中タイマーを開始</button>
-<div class="focus" id="focus" hidden role="dialog" aria-label="集中タイマー">
+<button type="button" class="focusbtn" id="nextGo"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span id="nextGoT">次の勉強をはじめる</span></button><button type="button" id="focusOpen" hidden></button>
+<div class="focus" id="focus" hidden role="dialog" aria-label="フリー計測">
   <div class="fin">
     <div class="orb big" aria-hidden="true"></div>
-    <div class="flabel" id="fLabel">集中する時間を選ぶ</div>
+    <div class="flabel" id="fLabel">計画にない勉強を計る</div>
     <div class="ftime" id="fTime">25:00</div>
     <select id="fBook" class="fbook" aria-label="勉強する参考書"></select>
     <div class="chips fpre" id="fPre"><button type="button" data-m="25">25分</button><button type="button" data-m="50">50分</button><button type="button" data-m="90">90分</button><button type="button" data-m="sw">ストップウォッチ</button></div>
@@ -377,7 +377,7 @@ body{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .tabs button{border-radius:999px;min-height:58px;font-size:11px;padding:4px 2px}
 .tabs button[aria-current=page]{background:#f5f6f8;color:#fff}
 .tabs button[aria-current=page]::before{display:none}
-.focusbtn{position:fixed;z-index:7;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(92px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;padding:12px 26px;font-size:17px;color:#fff;background:linear-gradient(90deg,#5148d9,#7b6cf0);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 30px rgba(15,23,42,.14)}
+.focusbtn{max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:fixed;z-index:7;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(92px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;padding:12px 26px;font-size:17px;color:#fff;background:linear-gradient(90deg,#5148d9,#7b6cf0);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 30px rgba(15,23,42,.14)}
 body[data-v=today] .focusbtn{display:inline-flex}
 #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .focus{position:fixed;inset:0;z-index:20;background:#f5f6f8;display:grid;place-items:center;padding:24px}
@@ -851,6 +851,15 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .rpb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}.rpb .cov.xs{width:34px}.rpb small{font-size:11px;color:var(--sub)}
 .roadn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.roadn div{border-radius:14px;padding:8px 10px;background:#f6f5fa}.roadn small{display:block;font-size:11px;color:var(--sub)}.roadn b{font-size:17px;color:var(--navy)}
 .roadv{font-size:13px;font-weight:800;margin:8px 0 0}.roadv.ok{color:#16a34a}.roadv.tight{color:#d97706}.roadv.ng{color:#e5484d}
+.rmt{display:grid;gap:2px;padding:4px 0}.rmln{position:relative;height:64px}.rmln .rmb{top:2px;height:36px}
+.rmnm{position:absolute;top:41px;font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15;color:color-mix(in srgb,var(--sc) 70%,#000)}.rmnm small{display:block;font-size:9.5px;font-weight:700;color:var(--sub)}
+.rmr{min-height:0!important}
+.schc{background:#fff;border-radius:18px;padding:10px 14px;margin-top:10px;text-align:left;display:grid;gap:8px;box-shadow:0 2px 8px rgba(31,29,71,.06)}.schc:not(.on){opacity:.85}
+.schh{display:flex;align-items:center;gap:10px;cursor:pointer}.schh b{font-size:16px}
+.schc .bdays button{min-height:34px;min-width:38px;padding:2px 8px;font-size:13px;font-weight:800;background:#f6f5fa;border:1px solid var(--line)}.schc .bdays button[aria-pressed=true]{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)}
+.schc .bft{gap:6px;font-size:13px;font-weight:800;color:var(--sub)}.schc .bft small{width:2.5em}.schc select{width:auto;min-height:38px;padding:2px 8px}
+.dayh{display:grid;gap:6px;margin:10px 0}.dhr{display:grid;grid-template-columns:2.5em 44px 1fr 44px;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:6px 10px}
+.dhr b{font-size:17px}.dhr b.sun{color:#e5484d}.dhr b.sat{color:#2d8fe3}.dhr span{text-align:center;font-size:22px;font-weight:900;color:var(--navy)}.dhr span i{font-style:normal;font-size:12px;margin-left:2px}.dhr button{min-height:40px;padding:0;font-size:20px;font-weight:900}
 .pbk{display:block;font-size:11.5px;color:var(--sub);font-weight:700;margin-top:2px}
 </style>
 
@@ -1165,7 +1174,7 @@ function syncCtl(){
 $('#etype').addEventListener('change',e=>{if(!e.target.value){S.type='';save();return}applyType(e.target.value);autoSelect();save();syncCtl();renderRoute();renderOut();renderPast();toast(`${e.target.value}の教科と共通テスト科目にしました`)});
 ['target','cur'].forEach(k=>$('#'+k).addEventListener('change',e=>{S[k]=+e.target.value;autoSelect();save();renderRoute();renderOut()}));
 ['start','end','memo','school'].forEach(k=>$('#'+k).addEventListener('input',e=>{if((k==='start'||k==='end')&&!okDate(e.target.value))return;S[k]=e.target.value;save();if(k==='nick')renderMe();else if(k!=='memo'&&k!=='goal')renderOut()}));
-['wd','we','testDow'].forEach(k=>$('#'+k).addEventListener('input',e=>{S[k]=+e.target.value||0;if(k==='testDow'&&S.plan)S.plan.testDow=S[k];save();renderOut()}));
+['wd','we','testDow'].forEach(k=>$('#'+k).addEventListener('input',e=>{S[k]=+e.target.value||0;if(k!=='testDow')delete S.dayH;if(k==='testDow'&&S.plan)S.plan.testDow=S[k];save();renderOut()}));
 $('#subj').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)return;S.subj=S.subj.includes(s)?S.subj.filter(x=>x!==s):[...S.subj,s];
   autoSelect();save();syncCtl();renderRoute();renderOut();renderPast()});
 $('#weak').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)return;S.weak=S.weak.includes(s)?S.weak.filter(x=>x!==s):[...S.weak,s];save();syncCtl()});
@@ -1191,7 +1200,7 @@ $('#route').addEventListener('click',e=>{const dt=e.target.closest('[data-det]')
   S.sel[id]={on:true,r:1};save();renderRoute();renderOut()});
 
 /* ---------- 計画の展開 ---------- */
-const hrs=d=>{const w=d.getDay();return (w===0||w===6)?+S.we||0:+S.wd||0};
+const hrs=d=>{const w=d.getDay();if(Array.isArray(S.dayH)&&S.dayH.length===7)return +S.dayH[w]||0;return (w===0||w===6)?+S.we||0:+S.wd||0};
 function rangeText(b,a,z){const n=b.n,parts=[];let k=a;
   const s0=b.st??1;while(k<z){const r=Math.floor(k/n),e=Math.min(z,(r+1)*n),x=s0+(k%n),y=s0+((e-1)%n);
     parts.push((b.rounds>1||r>0?`${r+1}周目 `:'')+(b.unit==='ページ'?`p.${x}〜${y}`:b.unit==='年度'?(x===y?`${x}年度`:`${x}〜${y}年度`):`${x}〜${y}${b.unit}`));k=e}
@@ -1425,8 +1434,8 @@ function renderRouteMap(){const el=$('#rmap');if(!el)return;const its=X.items.fi
   el.innerHTML=`<div class="panel rmp" style="${scv(S.rsub)}"><div class="shtabs">${subs.map(x=>`<button type="button" data-rsub="${x}" style="${scv(x)}" aria-pressed="${x===S.rsub}">${x}</button>`).join('')}</div>
     <div class="rmh"><b>${esc(S.rsub)}</b><small>全${sub.length+fin.length}冊・やり切った${fin.length}冊</small></div>
     <div class="rmg"><div class="rmm">${months.map(m=>`<span style="left:${px(ymd(m))}%">${m.getMonth()+1}月</span>`).join('')}<span class="rmx" style="left:100%">入試</span></div>
-      ${cats.map(c=>`<div class="rmr"><div class="rml">${esc(c)}</div><div class="rmt">${sub.filter(x=>x.b.cat===c).map(x=>{const a=px(x.it.start),z=px(x.it.end),d=doneUnits(X,x.b.id)/x.tot;
-        return `<div class="rmb${a>55?' late':''}" style="left:${a}%;width:${Math.max(4,z-a)}%"><i style="width:${Math.round(d*100)}%"></i>${cover(x.b,'xs')}<span>${esc(x.b.name)}</span></div>`}).join('')}</div></div>`).join('')}
+      ${cats.map(c=>`<div class="rmr"><div class="rml">${esc(c)}</div><div class="rmt">${sub.filter(x=>x.b.cat===c).sort((p,q)=>p.it.start.localeCompare(q.it.start)).map(x=>{const a=px(x.it.start),z=px(x.it.end),d=doneUnits(X,x.b.id)/x.tot,late=a>55;
+        return `<div class="rmln"><div class="rmb" style="left:${a}%;width:${Math.max(4,z-a)}%"><i style="width:${Math.round(d*100)}%"></i>${cover(x.b,'xs')}</div><span class="rmnm" style="${late?`right:${Math.max(0,100-z)}%;text-align:right`:`left:${a}%`}">${esc(x.b.name)}<small>${fmtD(x.it.start)}〜${fmtD(x.it.end)}</small></span></div>`}).join('')}</div></div>`).join('')}
       <i class="rmtoday"></i></div>
     ${fin.length?`<p class="muted" style="font-size:12px;margin:8px 0 0">終わった本：${fin.map(b=>esc(SHORT[b.id]||b.name)).join('・')}</p>`:''}</div>`}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rsub]');if(r){S.rsub=r.dataset.rsub;save();renderRouteMap()}});
@@ -1897,8 +1906,8 @@ function routeFor(U,cur,target){const {niji,ct}=univSubjects(U),u=univFind(U.nam
   return out}
 
 /* ---------- はじめての設定：志望校から逆算 ---------- */
-const OB={step:0,subj:[],target:3,cur:1,end:'',pick:{},nick:'',chosen:[],customs:[],stat:{},tab:'',cat:'',more:0,wd:3,we:6,from:'19:00',grade:'高3',U:null,q:''};
-const OBN=9; // 0名前 1学年 2志望校 3科目 4今の実力 5時間 6持っている本 7逆算 8作成中
+const OB={sch:null,dayH:null,step:0,subj:[],target:3,cur:1,end:'',pick:{},nick:'',chosen:[],customs:[],stat:{},tab:'',cat:'',more:0,wd:3,we:6,from:'19:00',grade:'高3',U:null,q:''};
+const OBN=10; // 0名前 1学年 2志望校 3科目 4今の実力 5ふだんの予定 6曜日ごとの時間 7持っている本 8逆算 9作成中
 function obChosenHTML(){const bs=books();const rows=OB.chosen.map(id=>{const b=bs.find(x=>x.id===id);return b?`<div class="obb" style="${scv(b.s)}"><span>${esc(b.name)}<small>${esc(b.s)}・Lv${b.lv}</small></span><button type="button" class="rm" data-obrm="${id}" aria-label="外す">×</button></div>`:''}).join('')
   +OB.customs.map((c,i)=>`<div class="obb" style="${scv(c.s)}"><span>${esc(c.name)}<small>${esc(c.s)}・自分で追加（分量はあとで直せます）</small></span><button type="button" class="rm" data-obrmc="${i}" aria-label="外す">×</button></div>`).join('');
   return rows||'<p class="obhint">まだありません。上で探して追加してください（あとからでもOK）</p>'}
@@ -1934,7 +1943,7 @@ function obTargetDates(){const u=univFind(OB.U.name),y=examYear(OB.grade);return
 function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=obTargetDates();
   S.nick=OB.nick||S.nick;S.grade=OB.grade;S.univ={...U,date:dt.end};S.school=U.name+(U.fac?' '+U.fac:'');
   S.type=(isKoku(u)?'国立':'私立')+U.grp;S.target=OB.target;S.cur=Math.min(OB.cur,OB.target);
-  S.start=TODAY;S.end=dt.end;S.ct=S.ct||{parts:{}};S.ct.date=dt.ct;S.wd=OB.wd;S.we=OB.we;S.from=OB.from;S.fin=S.fin||{};
+  S.start=TODAY;S.end=dt.end;S.ct=S.ct||{parts:{}};S.ct.date=dt.ct;const DH=OB.dayH||schHours(OB.sch);S.dayH=DH.slice();S.sch=JSON.parse(JSON.stringify(OB.sch));S.wd=Math.round((DH[1]+DH[2]+DH[3]+DH[4]+DH[5])/5*2)/2;S.we=Math.round((DH[0]+DH[6])/2*2)/2;S.blocks=schBlocks(OB.sch);{const sc=OB.sch.school;S.from=sc.on?fx(Math.min(1380,tm(sc.t)+(OB.sch.commute||0))):'17:00';S.fromWe=fx(Math.min(1380,tm(OB.sch.wakeWe)+60))}S.fin=S.fin||{};
   S.subj=[...new Set(niji.concat(ct))].sort((a,b)=>SUBJ.indexOf(a)-SUBJ.indexOf(b));
   // ルート：いったん全部外して、志望校とレベルから組み直す
   Object.keys(S.sel).forEach(id=>{const b=DATA.concat(S.custom||[]).find(x=>x.id===id);if(b&&!b.kind)S.sel[id].on=false});
@@ -1969,6 +1978,27 @@ function roadHTML(r,full){if(!r)return '';const H=m=>Math.round(m/60).toLocaleSt
     <div class="roadn ${v[0]}"><div><small>合格までに必要な勉強</small><b>約${H(r.need)}時間</b></div><div><small>使える時間</small><b>約${H(r.avail)}時間</b></div></div><p class="roadv ${v[0]}">${v[1]}</p></div>`}
 function renderRoadmap(){const el=$('#roadmap');if(!el)return;if(!S.univ||!S.plan){el.innerHTML=S.plan?'':'';el.hidden=!S.univ;return}
   el.hidden=false;el.innerHTML=`<div class="panel">${roadHTML(roadInfo(S.plan,X),false)}<button type="button" class="ghost" data-rechoose style="width:100%;margin-top:10px">志望校・レベルを変える</button></div>`}
+
+/* ふだんの予定 → 曜日ごとの勉強時間 */
+const defSch=()=>({wake:'06:30',sleep:'23:30',wakeWe:'08:00',sleepWe:'24:00',commute:30,school:{on:true,d:[1,2,3,4,5],f:'08:30',t:'16:00'},club:{on:false,d:[1,2,3,4,5],f:'16:00',t:'18:30'},juku:{on:false,d:[2,4],f:'19:00',t:'21:30'},job:{on:false,d:[6],f:'10:00',t:'15:00'}});
+const SCHN={school:'学校',club:'部活',juku:'塾・予備校',job:'バイト'};
+const tmx=x=>x==='24:00'?1440:tm(x),fx=v=>`${pad(Math.floor(v/60)%24)}:${pad(v%60)}`;
+function schBlocks(c){const B=[];['school','club','juku','job'].forEach(k=>{const b=c[k];if(!b.on||!b.d.length)return;B.push({n:SCHN[k],d:b.d.slice(),f:b.f,t:b.t});
+    if(k==='school'&&c.commute){B.push({n:'通学',d:b.d.slice(),f:fx(Math.max(0,tm(b.f)-c.commute)),t:b.f});B.push({n:'通学',d:b.d.slice(),f:b.t,t:fx(Math.min(1439,tm(b.t)+c.commute))})}});
+  B.push({n:'夕食',d:[0,1,2,3,4,5,6],f:'19:00',t:'19:30'},{n:'お風呂',d:[0,1,2,3,4,5,6],f:'22:00',t:'22:30'});return B}
+function schHours(c){return [0,1,2,3,4,5,6].map(w=>{const we=w===0||w===6,aw=tmx(we?c.sleepWe:c.sleep)-tm(we?c.wakeWe:c.wake);
+  const busy=schBlocks(c).filter(b=>b.d.includes(w)&&!/夕食|お風呂/.test(b.n)).reduce((a,b)=>a+Math.max(0,tmx(b.t)-tm(b.f)),0);
+  const free=Math.max(0,aw-busy-(we?180:150));return Math.min(12,Math.round(free*.6/30)/2)})}
+const tSel=(key,v,from=5,to=24)=>{let o='';for(let m=from*60;m<=to*60;m+=30){const x=m===1440?'24:00':fx(m);o+=`<option${x===v?' selected':''}>${x}</option>`}return `<select data-schv="${key}">${o}</select>`};
+function obSchHTML(){const c=OB.sch;const card=k=>{const b=c[k];return `<div class="schc${b.on?' on':''}"><label class="schh"><input type="checkbox" data-scho="${k}"${b.on?' checked':''}><b>${SCHN[k]}</b></label>
+  ${b.on?`<div class="bdays">${[1,2,3,4,5,6,0].map(x=>`<button type="button" data-schd="${k}:${x}" aria-pressed="${b.d.includes(x)}">${W[x]}</button>`).join('')}</div><div class="bft">${tSel(k+'.f',b.f)}〜${tSel(k+'.t',b.t)}</div>${k==='school'?`<label class="bft">通学（片道）<select data-schv="commute">${[0,15,30,45,60,75,90].map(m=>`<option value="${m}"${m===c.commute?' selected':''}>${m}分</option>`).join('')}</select></label>`:''}`:''}</div>`};
+  return `<h2>ふだんの予定は？</h2><p class="obhint">空いている時間から、曜日ごとに勉強できる時間を出します</p>
+  <div class="schc on"><b>起きる・寝る</b><div class="bft"><small>平日</small>${tSel('wake',c.wake,4,12)}〜${tSel('sleep',c.sleep,20,24)}</div><div class="bft"><small>休日</small>${tSel('wakeWe',c.wakeWe,4,12)}〜${tSel('sleepWe',c.sleepWe,20,24)}</div></div>
+  ${['school','club','juku','job'].map(card).join('')}`}
+function obDayHTML(){const H=OB.dayH,tot=H.reduce((a,b)=>a+b,0);
+  return `<h2>曜日ごとの勉強時間</h2><p class="obhint">ふだんの予定から出した目安です（食事・お風呂・休けいを引いた空き時間の6割）。＋−で直せます</p>
+  <div class="dayh">${[1,2,3,4,5,6,0].map(w=>`<div class="dhr"><b class="${w===0?'sun':w===6?'sat':''}">${W[w]}</b><button type="button" data-dh="${w}:-0.5" aria-label="減らす">−</button><span>${H[w]}<i>時間</i></span><button type="button" data-dh="${w}:0.5" aria-label="増やす">＋</button></div>`).join('')}</div>
+  <p class="obhint">1週間で 約${tot}時間</p>`}
 function renderOb(){
   const st=OB.step,dots=[...Array(OBN-1)].map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join(''),nx=(t,ok)=>`<button type="button" class="pri obn" data-obnext${ok?'':' disabled'}>${t}</button>`;
   let h='';
@@ -1982,29 +2012,33 @@ function renderOb(){
     <div class="obsum"><small>${isKoku(u)?'個別試験':'試験'}</small><b>${I.niji.map(esc).join('・')}</b>${I.ct.length?`<small>共通テスト</small><b>${I.ct.map(esc).join('・')}</b>`:''}</div>
     <div class="obpk"><small>目標レベル（志望校から自動。上げ下げできます）</small><div class="obchips">${[1,2,3,4].map(i=>`<button type="button" data-obtg="${i}" aria-pressed="${OB.target===i}">${LVN[i]}</button>`).join('')}</div></div>${nx('次へ',1)}`}
   if(st===4)h=`<h2>いまの実力は？</h2><p class="obhint">模試の偏差値や、今の問題集の手ごたえで選んでください。ここからルートを始めます</p><div class="oblv">${[[1,'中学〜教科書から','偏差値45くらいまで・基礎があやしい'],[2,'基礎はできている','偏差値50前後・日東駒専レベル'],[3,'標準問題が解ける','偏差値55〜60・MARCH・地方国立レベル'],[4,'難しい問題も解ける','偏差値65以上・早慶・難関国立レベル']].map(([i,a,b])=>`<button type="button" data-obcur="${i}" aria-pressed="${OB.cur===i}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>`;
-  if(st===5)h=`<h2>1日の勉強時間の目安は？</h2><p class="obhint">授業を除いて、参考書で自習できる時間</p>
+  if(st===5)h=obSchHTML()+`<button type="button" class="pri obn" data-obnext>次へ</button>`;
+  if(st===-5)h=`<h2>1日の勉強時間の目安は？</h2><p class="obhint">授業を除いて、参考書で自習できる時間</p>
     <div class="obhr"><div><small>平日（時間）</small>${hrPick('wd',OB.wd,[1,1.5,2,2.5,3,3.5,4,5,6])}</div><div><small>週末（時間）</small>${hrPick('we',OB.we,[2,3,4,5,5.5,6,6.5,7,8,10])}</div></div>
     <p class="obhint">1週間で 約${Math.round(OB.wd*5+OB.we*2)}時間</p>
     <label class="obfrom">平日は何時から勉強できる？<select id="obFrom">${['15:00','16:00','16:30','17:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00'].map(t=>`<option${t===OB.from?' selected':''}>${t}</option>`).join('')}</select></label>${nx('次へ',1)}`;
-  if(st===6){h=obShelfHTML()+nx('次へ',1)}
-  if(st===7){const r=obSim(),dt=obTargetDates(),bak=JSON.stringify(S);let body='';try{obApply();S.plan=autoPlan();body=roadHTML(r,true)}catch(e){}S=JSON.parse(bak);
+  if(st===6)h=obDayHTML()+nx('次へ',OB.dayH.some(x=>x>0));
+  if(st===7){h=obShelfHTML()+nx('次へ',1)}
+  if(st===8){const r=obSim(),dt=obTargetDates(),bak=JSON.stringify(S);let body='';try{obApply();S.plan=autoPlan();body=roadHTML(r,true)}catch(e){}S=JSON.parse(bak);
     h=`<h2>合格までの<span class="hl">逆算プラン</span></h2><p class="obhint">${esc(OB.U.name)}${OB.U.fac?' '+esc(OB.U.fac):''}（${esc(OB.U.grp)}）・${LVN[OB.target]}レベル・今の実力「${LVN[OB.cur]}」から</p>
     <label class="obfrom">本番の日（目安。わかれば直してください）<input type="date" id="obEnd" class="obdate" style="margin:0" value="${dt.end}" min="${TODAY}"></label>${body}
     <p class="obhint">参考書は${r?r.books.length:0}冊。あとから「計画」タブで入れかえたり、分量・周回を変えたりできます</p>${nx(sample?'AIで仕上げて始める':'この計画で始める',1)}`}
-  if(st===8){const nm=OB.nick||'あなた',k=OB.k||0,its=[[`${OB.U?esc(OB.U.name):'志望校'}の科目を決める`,'個別試験と共通テストの科目から、やる教科を決めます'],['合格レベルまでのルートを決める',`今の実力から${LVN[OB.target]}レベルまで、順番に参考書を並べます`],['毎日の計画とカレンダーを作る',`平日${OB.wd}時間・週末${OB.we}時間に合わせ、過去問の時期も入れます`]];
+  if(st===9){const nm=OB.nick||'あなた',k=OB.k||0,its=[[`${OB.U?esc(OB.U.name):'志望校'}の科目を決める`,'個別試験と共通テストの科目から、やる教科を決めます'],['合格レベルまでのルートを決める',`今の実力から${LVN[OB.target]}レベルまで、順番に参考書を並べます`],['毎日の計画とカレンダーを作る',`ふだんの予定から出した1週間 約${(OB.dayH||[]).reduce((a,b)=>a+b,0)}時間に合わせ、過去問の時期も入れます`]];
     $('#obBody').innerHTML=`<div class="bld"><b class="bldp">${OB.pct||0}<i>%</i></b><p>${esc(nm)}さん専用の計画を作っています</p><div class="bldl">${its.map(([a,b],i)=>`<div class="${i<k?'ok':i===k?'run':''}"><span class="bldc">${i<k?'✓':''}</span><div><b>${i+1}. ${a}</b><small>${esc(b)}</small></div></div>`).join('')}</div></div>`;return}
   $('#obBody').innerHTML=`<div class="obdots">${dots}</div>`+h+(st&&!(OB.re&&st===2)?`<button type="button" class="fclose" data-obback>戻る</button>`:`<button type="button" class="fclose" data-ob="close">${OB.re?'やめる':'あとで'}</button>`);
   if(st===2&&!OB.U){const q=$('#obUq');if(q&&OB.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function obBuild(){OB.pct=0;OB.k=0;const t0=Date.now(),T=2600;const tick=()=>{const r=Math.min(1,(Date.now()-t0)/T);OB.pct=Math.round(r*100);OB.k=Math.min(3,Math.floor(r*3.2));renderOb();if(r<1)setTimeout(tick,60);else setTimeout(obFinish,350)};tick()}
 function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.target=S.target||3;OB.end='';
-  OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb()}
+  OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb()}
 function obFinish(){
   obApply();S.onboarded=true;S.done={};save();$('#ob').hidden=true;syncCtl();renderRoute();renderMe();renderPast();
   if(sample){S.plan=autoPlan();save();renderOut();openMk();aiPlan()}else{S.plan=autoPlan();S.done={};save();renderOut();go('today');toast('合格までの計画ができました')}
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-rechoose]')){onboard(true);return}
+  const sd=e.target.closest('[data-schd],[data-dh]');if(sd){if(sd.dataset.schd){const [k,x]=sd.dataset.schd.split(':'),b=OB.sch[k];b.d=b.d.includes(+x)?b.d.filter(y=>y!==+x):[...b.d,+x]}
+    else{const [w,v]=sd.dataset.dh.split(':');OB.dayH[+w]=Math.max(0,Math.min(14,OB.dayH[+w]+ +v))}const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy;return}
   const x=e.target.closest('[data-obh],[data-obtab],[data-obcat],[data-obpick],[data-obst],[data-obmore],[data-obpk],[data-obtg]');
   if(x){const d=x.dataset;
     if(d.obh){const [k,v]=d.obh.split(':');OB[k]=+v}
@@ -2033,14 +2067,16 @@ document.addEventListener('click',e=>{
   else if('obnext' in d){
     if(OB.step===0){const n=$('#obNick').value.trim();if(!n){toast('名前を入れてください');return}OB.nick=n.slice(0,20)}
     if(OB.step===3){OB.U.fac=($('#obFac').value||'').trim().slice(0,20);const c=$('#obCtUse');if(c)OB.U.ctUse=c.checked;const I=univSubjects(OB.U);OB.subj=[...new Set(I.niji.concat(I.ct))]}
-    if(OB.step===5){const f=$('#obFrom');if(f)OB.from=f.value}
-    if(OB.step===7){const v=$('#obEnd').value;if(okDate(v)&&v>TODAY)OB.end=v;OB.step=8;renderOb();obBuild();return}
+    if(OB.step===5)OB.dayH=schHours(OB.sch);
+    if(OB.step===8){const v=$('#obEnd').value;if(okDate(v)&&v>TODAY)OB.end=v;OB.step=9;renderOb();obBuild();return}
     OB.step++}
   renderOb()});
 document.addEventListener('input',e=>{if(e.target.id==='obQ')obHits(e.target.value);
   if(e.target.id==='obUq'){OB.q=e.target.value;$('#obUl').innerHTML=obUnivList()}
   if(e.target.id==='obEnd'&&okDate(e.target.value)&&e.target.value>TODAY){OB.end=e.target.value;clearTimeout(OB.tm);OB.tm=setTimeout(()=>{const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy},500)}});
-document.addEventListener('change',e=>{if(e.target.id==='obCtUse'&&OB.U){OB.U.ctUse=e.target.checked;const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy}});
+document.addEventListener('change',e=>{const sv=e.target.dataset&&e.target.dataset.schv,so=e.target.dataset&&e.target.dataset.scho;
+  if((sv||so)&&OB.sch){if(so)OB.sch[so].on=e.target.checked;else if(sv==='commute')OB.sch.commute=+e.target.value;else if(sv.includes('.')){const [k,f]=sv.split('.');OB.sch[k][f]=e.target.value}else OB.sch[sv]=e.target.value;const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy;return}
+  if(e.target.id==='obCtUse'&&OB.U){OB.U.ctUse=e.target.checked;const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy}});
 document.addEventListener('keydown',e=>{if(e.target.id==='obNick'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();document.querySelector('[data-obnext]').click()}});
 
 
@@ -2375,7 +2411,7 @@ const elapsed=()=>FT.sw?FT.acc+(FT.run?(Date.now()-FT.base)/1000:0):FT.dur-FT.le
 function fDraw(){
   $('#fTime').textContent=FT.sw?fmtT(elapsed()):fmtT(FT.left);const idle=FT.phase==='idle';
   $('#fGo').textContent=FT.run?'一時停止':idle?'開始':'再開';
-  $('#fLabel').textContent=FT.run?'集中しています':idle?(FT.sw?'ストップウォッチ':'集中する時間を選ぶ'):'一時停止中';
+  $('#fLabel').textContent=FT.run?'計測中':idle?(FT.sw?'ストップウォッチ':'計画にない勉強を計る'):'一時停止中';
   document.querySelectorAll('#fPre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==='sw'?FT.sw:(!FT.sw&&+b.dataset.m*60===FT.dur)));
   $('#fPre').style.visibility=idle?'visible':'hidden';$('#fBook').disabled=!idle;
   $('#fEnd').textContent=idle?'閉じる':'終了して記録';$('#fClose').hidden=FT.run||idle}
@@ -2383,12 +2419,17 @@ function fTick(){if(!FT.run)return;if(!FT.sw){FT.left=(FT.end-Date.now())/1000;i
 function fFinish(full){
   if(FT.run){if(FT.sw){FT.acc+= (Date.now()-FT.base)/1000}else FT.left=Math.max(0,(FT.end-Date.now())/1000)}
   FT.run=false;clearInterval(FT.iv);const m=Math.floor(elapsed()/60),book=$('#fBook').value||'other';
-  if(m>=1){logAdd(book,m);S.sess=(S.sess||[]).concat({date:TODAY,book,min:m}).slice(-200);save();renderOut();toast(full?`${m}分の集中、達成！`:`${m}分を記録しました`)}
+  if(m>=1){logAdd(book,m);S.sess=(S.sess||[]).concat({date:TODAY,book,min:m}).slice(-200);save();renderOut();toast(full?`${m}分、計り終わりました！`:`${m}分を記録しました`)}
   else toast('1分未満なので記録しませんでした');
   FT.phase='idle';FT.left=FT.dur;FT.acc=0;fDraw();if(full)$('#focus').hidden=true}
 $('#focusOpen').onclick=()=>{const v=$('#fBook').value;$('#fBook').innerHTML=bookOpts();if(v)$('#fBook').value=v;else{const t=X.days.find(p=>p.date===TODAY);const nx=t&&t.tasks.find(x=>!S.done[x.id]);if(nx)$('#fBook').value=nx.b.id}
   $('#focus').hidden=false;fDraw()};
 $('#fClose').onclick=()=>{$('#focus').hidden=true};
+// 下の大きいボタン：今日の計画の次の勉強をはじめる（全部終わったらフリー計測）
+const nextTask=()=>{const t=X.days.find(p=>p.date===TODAY);return t&&t.tasks.find(x=>!S.done[x.id])};
+function nextGoDraw(){const el=$('#nextGoT');if(!el)return;const n=nextTask();el.textContent=SE.run&&SE.tid?'計測中の勉強にもどる':n?`次：${n.b.name}をはじめる`:'計画にない勉強を計る'}
+$('#nextGo').onclick=()=>{if(SE.tid&&SE.phase&&SE.phase!=='done'){seOpen(SE.tid);return}const n=nextTask();if(n)seOpen(n.id);else $('#focusOpen').click()};
+setInterval(nextGoDraw,2000);
 $('#fPre').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m||FT.phase!=='idle')return;if(m==='sw'){FT.sw=true;FT.acc=0}else{FT.sw=false;FT.dur=FT.left=+m*60}fDraw()});
 $('#fGo').onclick=()=>{
   if(FT.run){if(FT.sw)FT.acc+=(Date.now()-FT.base)/1000;else FT.left=Math.max(0,(FT.end-Date.now())/1000);FT.run=false;clearInterval(FT.iv);FT.phase='paused';fDraw();return}
