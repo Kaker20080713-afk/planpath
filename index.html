@@ -2006,7 +2006,9 @@ function univSubjects(U){const u=univFind(U.name);if(!u)return {niji:[],ct:[]};c
     if(U.grp==='理系'){const sci=niji.filter(x=>PICKS.理.includes(x));const s2=(U.pick||{}).cts||sci.concat(['物理','化学'].filter(x=>!sci.includes(x))).slice(0,2);ct.push(...s2.slice(0,2));ct.push(((U.pick||{}).ctso||['地理'])[0])}
     else{const soc=niji.filter(x=>PICKS.社.includes(x));const s2=(U.pick||{}).ctso||soc.concat(['政治経済','日本史'].filter(x=>!soc.includes(x))).slice(0,2);ct.push(...s2.slice(0,2),'理科基礎')}}
   else if(U.ctUse)ct=niji.slice();
-  return {niji,ct:[...new Set(ct)]}}
+  const off=U.off||[],ex=(U.extra||[]).filter(x=>!off.includes(x));
+  const N=[...new Set(niji.filter(x=>!off.includes(x)).concat(ex))],C=[...new Set(ct.filter(x=>!off.includes(x)))];if(C.length)ex.forEach(x=>{if(!C.includes(x))C.push(x)});
+  return {niji:N,ct:C}}
 // 共テの科目 → 過去問のキー
 const CTKEY={英語:['er','el'],数学:['m1','m2'],国語:['jp'],日本史:['jh'],世界史:['wh'],地理:['ge'],政治経済:['pe'],倫理:['et'],物理:['ph'],化学:['ch'],生物:['bi'],地学:['es'],情報:['in'],理科基礎:['ks']};
 /* ---------- 合格までのルート（自前の目安。レベル1=基礎 2=標準・共テ 3=MARCH・地方国立 4=早慶・難関国立） ---------- */
@@ -2077,7 +2079,8 @@ function obSubjInfo(){const U=OB.U,u=univFind(U.name),sp=specParse(U.grp==='理�
     ctp=`<div class="obpk"><small>共通テストの${R?'理科':'地歴・公民'}（2つ）</small><div class="obchips">${from.map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obpk="${key}:${n}:${x}" aria-pressed="${cur.includes(x)}">${x}</button>`).join('')}</div></div>`;
     if(R){const so=ct.filter(x=>PICKS.社.includes(x));ctp+=`<div class="obpk"><small>共通テストの地歴・公民（1つ）</small><div class="obchips">${PICKS.社.map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obpk="ctso:1:${x}" aria-pressed="${so.includes(x)}">${x}</button>`).join('')}</div></div>`}}
   else ctp=`<label class="obb" style="margin-top:8px"><input type="checkbox" id="obCtUse"${U.ctUse?' checked':''}><span>共通テスト利用も受ける<small>同じ科目で共テの過去問も計画に入れます</small></span></label>`;
-  return {grp,ctp,niji,ct}}
+  const act=new Set(niji.concat(ct)),adj=`<div class="obpk"><small>科目を自分で変える（英語を使わない方式など。押すと入れる・外す）</small><div class="obchips">${SUBJ.map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obsub="${x}" aria-pressed="${act.has(x)}">${x}</button>`).join('')}</div></div>`;
+  return {grp,ctp,adj,niji,ct}}
 function obTargetDates(){const u=univFind(OB.U.name),y=examYear(OB.grade);return {ct:ctDateOf(y),end:OB.end||`${y}-${u[3]}`}}
 /* 設定を状態に反映（プレビューでも本番でも使う） */
 function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=obTargetDates();
@@ -2157,8 +2160,8 @@ function renderOb(){
   if(st===2){if(OB.U&&!OB.U.grp){const u=univFind(OB.U.name);h=`<h2>${esc(u[0])}の<span class="hl">どっち？</span></h2><div class="oblv">${[['文系',u[4]],['理系',u[5]]].filter(x=>x[1]).map(([g,sp])=>`<button type="button" data-obgr="${g}"><b>${g}</b><small>${isKoku(u)?'個別試験：':''}${esc(specParse(sp).fixed.concat(specParse(sp).groups.map(x=>x.k+x.n)).join('・'))}</small></button>`).join('')}</div><button type="button" class="ghost" data-obuc style="width:100%;min-height:44px">ほかの大学にする</button>`}
     else h=`<h2>志望校は<span class="hl">どこ？</span></h2><p class="obhint">ここから逆算して、合格までの参考書と毎日の計画を決めます</p><input id="obUq" class="obq" placeholder="大学名で探す（例：明治、阪大）" value="${esc(OB.q)}" autocomplete="off"><div class="obhits obul" id="obUl">${obUnivList()}</div>`}
   if(st===3){const I=obSubjInfo(),u=univFind(OB.U.name);
-    h=`<h2>受ける科目</h2><p class="obhint">${esc(u[0])}（${esc(OB.U.grp)}）の一般選抜の主な科目の目安です。学部・方式で違うので、募集要項で確認してください</p>
-    <input id="obFac" class="obq" placeholder="学部（例：経済学部）※なくてもOK" value="${esc(OB.U.fac||'')}" maxlength="20">${I.grp}${I.ctp}
+    h=`<h2>受ける科目</h2><p class="obhint">${esc(u[0])}（${esc(OB.U.grp)}）の一般選抜の主な科目の<b>おすすめ</b>です。学部・方式（英語を使わない方式、共通テスト利用など）で科目は違うので、<b>下の「科目を自分で変える」で、どの科目も外したり足したりできます</b>。最終的には募集要項で確認してください</p>
+    <input id="obFac" class="obq" placeholder="学部（例：経済学部）※なくてもOK" value="${esc(OB.U.fac||'')}" maxlength="20">${I.grp}${I.ctp}${I.adj}
     <div class="obsum"><small>${isKoku(u)?'個別試験':'試験'}</small><b>${I.niji.map(esc).join('・')}</b>${I.ct.length?`<small>共通テスト</small><b>${I.ct.map(esc).join('・')}</b>`:''}</div>
     <div class="obpk"><small>目標レベル（志望校から自動。上げ下げできます）</small><div class="obchips">${[1,2,3,4].map(i=>`<button type="button" data-obtg="${i}" aria-pressed="${OB.target===i}">${LVN[i]}</button>`).join('')}</div></div>${nx('次へ',1)}`}
   if(st===4)h=obDevHTML();
@@ -2209,7 +2212,7 @@ function launchShow(){const days=Math.max(0,Math.round((parse(S.end)-parse(TODAY
   $('#lRoad').innerHTML=roadSVG();$('#launch').hidden=false}
 document.addEventListener('click',e=>{if(e.target.id==='lGo')$('#launch').hidden=true});
 function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.dev=S.dev?{...S.dev}:{};OB.target=S.target||3;OB.end='';
-  OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb();if(!re&&!S.onboarded&&!S.introSeen)introShow()}
+  OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse,off:(S.univ.off||[]).slice(),extra:(S.univ.extra||[]).slice()}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb();if(!re&&!S.onboarded&&!S.introSeen)introShow()}
 function obFinish(){
   obApply();S.onboarded=true;S.done={};save();$('#ob').hidden=true;syncCtl();renderRoute();renderMe();renderPast();
   S.plan=autoPlan();S.done={};save();renderOut();go('today');launchShow()
@@ -2218,7 +2221,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-rechoose]')){onboard(true);return}
   const sd=e.target.closest('[data-schd],[data-dh]');if(sd){if(sd.dataset.schd){const [k,x]=sd.dataset.schd.split(':'),b=OB.sch[k];b.d=b.d.includes(+x)?b.d.filter(y=>y!==+x):[...b.d,+x]}
     else{const [w,v]=sd.dataset.dh.split(':');OB.dayH[+w]=Math.max(0,Math.min(14,OB.dayH[+w]+ +v))}const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy;return}
-  const x=e.target.closest('[data-obh],[data-obtab],[data-obcat],[data-obpick],[data-obst],[data-obmore],[data-obpk],[data-obtg],[data-obdev],[data-obdevall]');
+  const x=e.target.closest('[data-obh],[data-obtab],[data-obcat],[data-obpick],[data-obst],[data-obmore],[data-obpk],[data-obsub],[data-obtg],[data-obdev],[data-obdevall]');
   if(x){const d=x.dataset;
     if(d.obh){const [k,v]=d.obh.split(':');OB[k]=+v}
     else if(d.obtab){OB.tab=d.obtab;OB.cat='';OB.more=0}
@@ -2229,6 +2232,8 @@ document.addEventListener('click',e=>{
     else if(d.obtg)OB.target=+d.obtg;
     else if(d.obdev){const i=d.obdev.lastIndexOf(':'),s=d.obdev.slice(0,i),dv=+d.obdev.slice(i+1);OB.dev[s]=Math.max(25,Math.min(85,(OB.dev[s]||50)+dv))}
     else if(d.obdevall){OB.subj.forEach(s=>OB.dev[s]=+d.obdevall)}
+    else if(d.obsub){const v=d.obsub,U=OB.U,I=univSubjects(U),on=I.niji.includes(v)||I.ct.includes(v);U.off=(U.off||[]).filter(x=>x!==v);U.extra=(U.extra||[]).filter(x=>x!==v);
+      if(on){if(I.niji.filter(x=>x!==v).length<1){toast('科目を1つは残してください');return}U.off.push(v)}else U.extra.push(v)}
     else if(d.obpk){const [k,n,v]=d.obpk.split(':'),P=OB.U.pick=OB.U.pick||{},I=univSubjects(OB.U);
       let cur=P[k]||(k==='cts'?I.ct.filter(s=>PICKS.理.includes(s)):k==='ctso'?I.ct.filter(s=>PICKS.社.includes(s)):(()=>{const u=univFind(OB.U.name),g=specParse(OB.U.grp==='理系'?u[5]:u[4]).groups[+k.slice(1)];return PICKS[g.k].slice(0,g.n)})());
       cur=cur.includes(v)?cur.filter(s=>s!==v):[...cur,v];if(cur.length>+n)cur=cur.slice(-n);if(!cur.length)return;P[k]=cur}
