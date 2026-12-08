@@ -205,6 +205,7 @@ button:disabled{opacity:.5;cursor:wait}
 <section class="view" id="v-rec">
   <h2 style="margin:4px 0 12px">記録</h2>
   <div class="panel rep" id="report"></div>
+  <div class="panel rep" id="blk"></div>
   <div class="panel rep" id="heat"></div>
   <div class="panel rep" id="mock"></div>
   <div class="panel rep" id="prog"></div>
@@ -456,6 +457,7 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .cin textarea{border:0;background:transparent;resize:none;min-height:44px;max-height:140px;padding:10px 4px}
 .send{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;flex:none}
 .rep{margin-top:14px}
+.hit em.ana{font-style:normal;background:#fff1d6;color:#a15c00;border-radius:6px;padding:1px 6px;margin-right:6px;font-weight:800;font-size:11px}
 .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 .rh h3{font-size:18px}.rh span{font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.rh small{font-size:13px;color:var(--sub);font-weight:500}
 .cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:14px 0 6px;height:130px}
@@ -591,6 +593,22 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .brand svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
 @media(prefers-reduced-motion:reduce){.roadsvg .rm path{animation:none;stroke-dashoffset:0}.roadsvg .wk{animation:none;offset-distance:100%}.roadsvg .uni,.roadsvg .flg,.splash .sname,.splash .stag{animation:none}}
 
+
+/* ---- ブロック絵カレンダー ---- */
+#blk .bkw{display:flex;gap:14px;align-items:flex-start;margin-top:8px}
+.bkg{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;width:min(62%,260px);flex:none;background:#eef0f6;padding:6px;border-radius:10px}
+.bkg i{aspect-ratio:1;border-radius:2px;background:var(--c);opacity:.13;box-shadow:inset -2px -2px 0 rgba(0,0,0,.18),inset 2px 2px 0 rgba(255,255,255,.35)}
+.bkg i.e{background:none;box-shadow:none}
+.bkg i.on{opacity:1}.bkg i.nw{animation:bkdrop .55s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes bkdrop{from{transform:translateY(-14px) scale(.6);opacity:0}}
+.bks{flex:1;min-width:0}.bks .bkn{font-weight:900;font-size:16px;margin:0 0 2px}.bks .bkc{color:var(--sub);font-size:12px;font-weight:700}
+.bkbar{height:10px;border-radius:6px;background:#eef0f6;overflow:hidden;margin:8px 0 4px}.bkbar b{display:block;height:100%;background:linear-gradient(90deg,#f0a030,#e0527a)}
+.bksay{position:relative;background:#fff7e8;border:1.5px solid #f6d79c;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;margin-top:10px;line-height:1.5}
+.bkgal{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.bkgal .bkm{display:grid;grid-template-columns:repeat(12,1fr);width:46px;padding:3px;background:#eef0f6;border-radius:6px}
+.bkgal .bkm i{aspect-ratio:1;background:var(--c)}.bkgal .bkm i.e{background:none}.bkgal .bkq{width:46px;aspect-ratio:1;display:grid;place-items:center;background:#eef0f6;border-radius:6px;color:#9aa3b5;font-weight:900;font-size:18px}
+.bkrule{color:var(--sub);font-size:12px;margin:10px 0 0}
+@media(max-width:420px){#blk .bkw{flex-direction:column;align-items:stretch}.bkg{width:100%}}
+@media(prefers-reduced-motion:reduce){.bkg i.nw{animation:none}}
 /* ---- 暗記カード・学習ヒートマップ ---- */
 .fcov{position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:20px 16px 40px}.fcov[hidden]{display:none}.fcbox{max-width:520px;margin:0 auto}
 .fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.fch h2{font-size:22px}
@@ -1612,7 +1630,7 @@ function renderOut(){
   $('#stats').innerHTML=`<div><small class="c1">連続達成</small><b>${streak(X.days)}<i>日</i></b></div>
     <div class="mid"><small class="c2">今日の勉強</small><b class="${tAll?(fm>=tAll?'ok':'ng'):''}">${fm>=60?`${Math.floor(fm/60)}<i>時間</i>${fm%60?`${fm%60}<i>分</i>`:''}`:`${fm}<i>分</i>`}</b><em class="goalt">目標 ${tAll?hm(tAll):'なし'}</em></div>
     <div><small class="c3">${S.school?esc(S.school.length>8?S.school.slice(0,8)+"…":S.school):"試験"}まで</small><b>${left}<i>日</i></b></div>`;
-  renderReport();renderAch();renderRev();renderFc();renderHeat();renderRival();renderFriends();if(S.share)frSync();
+  renderReport();renderAch();renderRev();renderFc();renderHeat();renderBlk();renderRival();renderFriends();if(S.share)frSync();
   $('#substat').textContent=`勉強日の平均 ${hm(avg)} ・ 参考書 ${X.items.length}冊`;
   renderMe();
   const over=X.days.filter(p=>{const m=p.tasks.reduce((s,t)=>s+t.min,0);return m>hrs(parse(p.date))*60*1.2&&m>30}).length;
@@ -1808,6 +1826,37 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='shImg'){const c=shareCanvas();$('#shPic').src=c.toDataURL('image/png');c.toBlob(b=>{shBlob=b},'image/png');$('#shov').hidden=false;return}
   if(e.target.id==='shX'){$('#shov').hidden=true;return}
   if(e.target.id==='shGo'){try{if(shBlob){const f=new File([shBlob],'planpath.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'PlanPathで勉強中'});return}}toast('画像を長押しして保存してください')}catch(err){}}});
+/* ---------- ブロック絵カレンダー：勉強した日にブロックがもらえて、カクタの絵が少しずつ完成する ---------- */
+const BKC={k:'#2b2d42',s:'#f6c89f',h:'#5b3a29',b:'#e0527a',e:'#1f1d47',c:'#f29aa0',m:'#c0392b',u:'#6d5ff0',p:'#2fa7d6',w:'#ffffff',P:'#f7a8c4',Q:'#e77fa5',t:'#8a5a3b',g:'#5cbf5a',G:'#3f9a46',y:'#f0c24a',Y:'#ffe08a',r:'#d9534f',f:'#e0527a',x:'#9aa3b5',d:'#6b4a33',B:'#7cc7f2',l:'#f0a030'};
+const BKP=[
+ {n:'カクタ',d:'まずは相棒のカクタ。勉強した日にブロックが積み上がって、だんだん顔が見えてきます',a:['..hhhhhhhh..','.hhhhhhhhhh.','.bbbbbbbbbb.','.ssssssssss.','.ssessssess.','.scsssssscs.','.ssssmmssss.','.ssssssssss.','..uuuuuuuu..','suuuuuuuuuus','..pppppppp..','..pp....pp..']},
+ {n:'えんぴつ',d:'カクタの相棒のえんぴつ。毎日の積み重ねで1本できあがります',a:['.........kk.','........kxxk','.......kyyk.','......kyyyk.','.....kyyyk..','....kyyyk...','...kllyk....','...kllk.....','..kssk......','..kek.......','.kk.........','............']},
+ {n:'さくらの木',d:'合格の季節にさく、さくらの木',a:['....PPPP....','..PPPQPPPP..','.PPQPPPPPQP.','PPPPPQPPPPPP','.PQPPPPPPPQP','..PPPPPQPP..','.....tt.....','.....tt.....','....ttt.....','....tt......','gggggggggggg','gGgggggGgggg']},
+ {n:'ゴールの大学',d:'道の先にある、目標の大学',a:['.....kff....','.....k......','....rrrr....','...rrrrrr...','..rrrrrrrr..','.wwwwwwwwww.','.wBBwwwwBBw.','.wBBwddwBBw.','.wwwwddwwww.','gggggyyggggg','gggyyyyyyggg','ggyyyyyyyygg']},
+ {n:'合格トロフィー',d:'最後はカクタと目指す合格のトロフィー',a:['..YYYYYYYY..','yyYYYYYYYYyy','y.yYYyyyyy.y','y.yyYyyyyy.y','.yyyyyyyyyy.','...yyyyyy...','.....yy.....','.....yy.....','....yyyy....','...kkkkkk...','...kffffk...','..kkkkkkkk..']}];
+// 下の段から積み上げる順番
+const bkCells=pic=>{const out=[];for(let r=11;r>=0;r--)for(let c=0;c<12;c++){const ch=(pic.a[r]||'')[c]||'.';if(ch!=='.')out.push(r*12+c)}return out};
+const bkGet=m=>m<=0?0:Math.min(8,2+Math.floor(m/30)); // 勉強した日：2個＋30分ごとに1個（1日8個まで）
+function bkState(){const days=new Set([...Object.keys(S.log||{}),...Object.keys(S.focus||{})]);let tot=0,today=0;
+  [...days].sort().forEach(k=>{if(k>TODAY)return;const g=bkGet(dayMin(k));tot+=g;if(k===TODAY)today=g});
+  let left=tot,i=0;const sizes=BKP.map(p=>bkCells(p).length);while(left>=sizes[i%BKP.length]){left-=sizes[i%BKP.length];i++}
+  return {tot,today,idx:i,have:left,size:sizes[i%BKP.length],pic:BKP[i%BKP.length]}}
+function renderBlk(){const el=$('#blk');if(!el)return;const st=bkState(),pic=st.pic,ord=bkCells(pic),onSet=new Set(ord.slice(0,st.have));
+  const prev=S.blkSeen==null?st.tot:S.blkSeen,fresh=Math.max(0,Math.min(st.tot-prev,st.have)),nwSet=new Set(ord.slice(st.have-fresh,st.have));
+  const cells=[];for(let r=0;r<12;r++)for(let c=0;c<12;c++){const ch=pic.a[r][c]||'.',id=r*12+c;cells.push(ch==='.'?'<i class="e"></i>':`<i style="--c:${BKC[ch]};${nwSet.has(id)?`animation-delay:${[...nwSet].indexOf(id)*90}ms`:''}" class="${onSet.has(id)?'on':''}${nwSet.has(id)?' nw':''}"></i>`)}
+  const lap=Math.floor(st.idx/BKP.length),rest=st.size-st.have,dayGet=bkGet(60);
+  const say=st.today?`今日は ${st.today}ブロックゲット！ あと${rest}ブロックで「${pic.n}」が完成するよ`:(st.tot?`今日はまだ0ブロック。勉強するとブロックがもらえるよ（あと${rest}個で完成）`:'勉強した日にブロックがもらえるよ。いっしょに1枚目を完成させよう！');
+  const mini=(p,lk)=>lk?'<div class="bkq" title="まだひみつ">？</div>':`<div class="bkm" title="${esc(p.n)}">${p.a.join('').split('').map(ch=>ch==='.'?'<i class="e"></i>':`<i style="--c:${BKC[ch]}"></i>`).join('')}</div>`;
+  const gal=BKP.map((p,i)=>mini(p,!(lap>0||i<st.idx%BKP.length))).join('');
+  el.innerHTML=`<div class="rh"><h3>ブロック絵カレンダー</h3><span>${st.idx}<small>枚 完成</small></span></div>
+   <div class="bkw"><div class="bkg" role="img" aria-label="${esc(pic.n)}の絵 ${st.have}/${st.size}ブロック">${cells.join('')}</div>
+   <div class="bks"><p class="bkc">${lap?`${lap+1}周目 ・ `:''}${st.idx%BKP.length+1}枚目 / ${BKP.length}枚</p><p class="bkn">「${esc(pic.n)}」</p><p class="bkc">${esc(pic.d)}</p>
+   <div class="bkbar"><b style="width:${Math.round(st.have/st.size*100)}%"></b></div><p class="bkc">${st.have} / ${st.size} ブロック</p>
+   <div class="bksay">🧱 カクタ「${say}」</div></div></div>
+   <div class="bkgal">${gal}</div>
+   <p class="bkrule">勉強した日は 2ブロック＋30分ごとに1ブロック（1日最大8）。1時間なら${dayGet}ブロック。記録はこの端末の中だけに保存されます。</p>`;
+  if(S.blkSeen!==st.tot){const done=S.blkSeen!=null&&bkState().idx>bkIdxOf(S.blkSeen);S.blkSeen=st.tot;saveLocal();if(done)setTimeout(()=>toast(`🎉 ブロック絵が完成！ 次は「${BKP[st.idx%BKP.length].n}」`),400)}}
+function bkIdxOf(tot){let left=tot,i=0;const sz=BKP.map(p=>bkCells(p).length);while(left>=sz[i%BKP.length]){left-=sz[i%BKP.length];i++}return i}
 /* ---------- 勉強した日のヒートマップ（直近15週間） ---------- */
 function renderHeat(){const el=$('#heat');if(!el)return;const W15=15,end=parse(TODAY),dow=(end.getDay()+6)%7,start=addD(end,-(W15*7-1)-0);const cells=[];let days=0,best=0,run=0,tot=0;
   const first=addD(end,-dow-(W15-1)*7);
@@ -2088,6 +2137,106 @@ const UNIV=[
 ['近畿大学','私立',2,'02-01','英,国,選1','英,数,理1'],
 ['甲南大学','私立',2,'02-01','英,国,選1','英,数,理1'],
 ['龍谷大学','私立',2,'02-01','英,国,選1','英,数,理1'],
+['国際教養大学','公立',4,'02-25','英,国',''],
+['国際基督教大学','私立',4,'02-06','英,選1','英,数,理1'],
+['自治医科大学','私立',4,'01-22','','英,数,理2'],
+['産業医科大学','私立',4,'01-29','','英,数,理2'],
+['豊田工業大学','私立',3,'02-03','','英,数,理1'],
+['名古屋市立大学','公立',3,'02-25','英,国','英,数,理2'],
+['京都府立大学','公立',3,'02-25','英,国','英,数,理2'],
+['神戸市外国語大学','公立',3,'02-25','英,国',''],
+['名古屋工業大学','国立',3,'02-25','','英,数,理2'],
+['京都工芸繊維大学','国立',3,'02-25','','英,数,理2'],
+['奈良女子大学','国立',3,'02-25','英,国','英,数,理2'],
+['東京学芸大学','国立',3,'02-25','英,国','英,数,理2'],
+['東京海洋大学','国立',3,'02-25','','英,数,理2'],
+['九州工業大学','国立',3,'02-25','','英,数,理2'],
+['小樽商科大学','国立',3,'02-25','英,国',''],
+['高崎経済大学','公立',3,'02-25','英,国',''],
+['会津大学','公立',3,'02-25','','英,数,理2'],
+['愛知教育大学','国立',3,'02-25','英,国','英,数,理2'],
+['愛知県立大学','公立',3,'02-25','英,国','英,数,理2'],
+['弘前大学','国立',3,'02-25','英,国','英,数,理2'],
+['岩手大学','国立',3,'02-25','英,国','英,数,理2'],
+['秋田大学','国立',3,'02-25','英,国','英,数,理2'],
+['山形大学','国立',3,'02-25','英,国','英,数,理2'],
+['福島大学','国立',3,'02-25','英,国','英,数,理2'],
+['茨城大学','国立',3,'02-25','英,国','英,数,理2'],
+['宇都宮大学','国立',3,'02-25','英,国','英,数,理2'],
+['群馬大学','国立',3,'02-25','英,国','英,数,理2'],
+['富山大学','国立',3,'02-25','英,国','英,数,理2'],
+['福井大学','国立',3,'02-25','英,国','英,数,理2'],
+['山梨大学','国立',3,'02-25','英,国','英,数,理2'],
+['岐阜大学','国立',3,'02-25','英,国','英,数,理2'],
+['三重大学','国立',3,'02-25','英,国','英,数,理2'],
+['滋賀大学','国立',3,'02-25','英,国','英,数,理2'],
+['和歌山大学','国立',3,'02-25','英,国','英,数,理2'],
+['鳥取大学','国立',3,'02-25','英,国','英,数,理2'],
+['島根大学','国立',3,'02-25','英,国','英,数,理2'],
+['山口大学','国立',3,'02-25','英,国','英,数,理2'],
+['徳島大学','国立',3,'02-25','英,国','英,数,理2'],
+['香川大学','国立',3,'02-25','英,国','英,数,理2'],
+['愛媛大学','国立',3,'02-25','英,国','英,数,理2'],
+['高知大学','国立',3,'02-25','英,国','英,数,理2'],
+['佐賀大学','国立',3,'02-25','英,国','英,数,理2'],
+['長崎大学','国立',3,'02-25','英,国','英,数,理2'],
+['大分大学','国立',3,'02-25','英,国','英,数,理2'],
+['宮崎大学','国立',3,'02-25','英,国','英,数,理2'],
+['鹿児島大学','国立',3,'02-25','英,国','英,数,理2'],
+['琉球大学','国立',3,'02-25','英,国','英,数,理2'],
+['北見工業大学','国立',3,'02-25','','英,数,理2'],
+['室蘭工業大学','国立',3,'02-25','','英,数,理2'],
+['長岡技術科学大学','国立',3,'02-25','','英,数,理2'],
+['豊橋技術科学大学','国立',3,'02-25','','英,数,理2'],
+['大阪教育大学','国立',3,'02-25','英,国','英,数,理2'],
+['京都教育大学','国立',3,'02-25','英,国','英,数,理2'],
+['兵庫県立大学','公立',3,'02-25','英,国','英,数,理2'],
+['県立広島大学','公立',3,'02-25','英,国','英,数,理2'],
+['北九州市立大学','公立',3,'02-25','英,国','英,数,理2'],
+['都留文科大学','公立',3,'02-25','英,国',''],
+['静岡県立大学','公立',3,'02-25','英,国','英,数,理2'],
+['岡山県立大学','公立',3,'02-25','英,国','英,数,理2'],
+['福岡女子大学','公立',3,'02-25','英,国','英,数,理2'],
+['公立はこだて未来大学','公立',3,'02-25','','英,数,理2'],
+['前橋工科大学','公立',3,'02-25','','英,数,理2'],
+['釧路公立大学','公立',3,'02-25','英,国',''],
+['南山大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['西南学院大学','私立',2,'02-05','英,国,選1',''],
+['津田塾大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['東京女子大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['日本女子大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['昭和女子大学','私立',2,'02-05','英,国,選1',''],
+['愛知大学','私立',2,'02-05','英,国,選1',''],
+['名城大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['中京大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['愛知学院大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['愛知淑徳大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['愛知工業大学','私立',2,'02-03','','英,数,理1'],
+['獨協大学','私立',2,'02-05','英,国,選1',''],
+['東京都市大学','私立',2,'02-03','','英,数,理1'],
+['工学院大学','私立',2,'02-03','','英,数,理1'],
+['東京農業大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['北里大学','私立',2,'02-03','','英,数,理1'],
+['神奈川大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['東海大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['帝京大学','私立',2,'02-01','英,国,選1','英,数,理1'],
+['大東文化大学','私立',2,'02-05','英,国,選1',''],
+['亜細亜大学','私立',2,'02-05','英,国,選1',''],
+['国士舘大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['桜美林大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['武蔵野大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['文教大学','私立',2,'02-05','英,国,選1',''],
+['京都女子大学','私立',2,'02-03','英,国,選1',''],
+['同志社女子大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['佛教大学','私立',2,'02-03','英,国,選1',''],
+['摂南大学','私立',2,'02-03','英,国,選1','英,数,理1'],
+['追手門学院大学','私立',2,'02-03','英,国,選1',''],
+['桃山学院大学','私立',2,'02-03','英,国,選1',''],
+['大阪工業大学','私立',2,'02-03','','英,数,理1'],
+['福岡大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['立命館アジア太平洋大学','私立',2,'02-03','英,国,選1',''],
+['北海学園大学','私立',2,'02-05','英,国,選1','英,数,理1'],
+['東北学院大学','私立',2,'02-05','英,国,選1','英,数,理1'],
 ['その他の国公立大学','国立',3,'02-25','英,国','英,数,理2'],
 ['その他の私立大学','私立',2,'02-05','英,国,選1','英,数,理1']];
 const PICKS={地歴:['日本史','世界史','地理'],選:['日本史','世界史','政治経済','数学'],理:['物理','化学','生物','地学'],社:['日本史','世界史','地理','政治経済','倫理']};
@@ -2170,9 +2319,11 @@ function obShelfHTML(){const subs=OB.subj.filter(x=>DATA.some(b=>b.s===x&&!isPas
     <details class="shsearch"><summary>ほかの本を探す</summary><input id="obQ" class="obq" placeholder="書名で探す（例：シス単）" autocomplete="off"><div id="obHits" class="obhits"></div><div class="oblist" id="obChosen">${obChosenHTML()}</div></details>
     <p class="obhint">持っている本 ${n}冊</p>`}
 const LVN=['','基礎','中堅','上位','難関'];
-const UAL={東京大学:'東大',京都大学:'京大',一橋大学:'一橋',東京科学大学:'東工大 東京工業大学 医科歯科 科学大',大阪大学:'阪大',名古屋大学:'名大',東北大学:'東北大',九州大学:'九大',北海道大学:'北大',神戸大学:'神大',横浜国立大学:'横国',東京外国語大学:'外大 外語大',お茶の水女子大学:'お茶大',東京農工大学:'農工大',電気通信大学:'電通大',東京都立大学:'都立大 首都大',大阪公立大学:'阪公 大阪市立 大阪府立',横浜市立大学:'横市',早稲田大学:'早大 早稲田 そうけい 早慶',慶應義塾大学:'慶大 慶応 慶應 けいおう 早慶',上智大学:'上智 じょうち',東京理科大学:'理科大',明治大学:'明大 march マーチ',青山学院大学:'青学 march マーチ',立教大学:'march マーチ',中央大学:'中大 march マーチ',法政大学:'march マーチ',同志社大学:'関関同立',立命館大学:'立命 関関同立',関西大学:'関大 関関同立',関西学院大学:'関学 関関同立',芝浦工業大学:'芝浦',日本大学:'日大 日東駒専',東洋大学:'日東駒専',駒澤大学:'駒沢 日東駒専',専修大学:'日東駒専',京都産業大学:'京産 産近甲龍',近畿大学:'近大 産近甲龍',甲南大学:'産近甲龍',龍谷大学:'産近甲龍',東京電機大学:'電機大',國學院大學:'国学院',明治学院大学:'明学'};
+const UAL={国際教養大学:'AIU 秋田 穴場',国際基督教大学:'ICU 穴場',自治医科大学:'自治医 医学部 穴場',産業医科大学:'産医大 医学部 穴場',豊田工業大学:'豊田工大 TTI 穴場',名古屋市立大学:'名市大 穴場',京都府立大学:'府大 穴場',神戸市外国語大学:'神戸外大 穴場',名古屋工業大学:'名工大 穴場',京都工芸繊維大学:'工繊 穴場',奈良女子大学:'奈良女 穴場',東京学芸大学:'学芸大',東京海洋大学:'海洋大',九州工業大学:'九工大',小樽商科大学:'樽商',高崎経済大学:'高経',愛知教育大学:'愛教大 あいち',愛知県立大学:'県大 あいち',愛知大学:'愛大 あいち',愛知学院大学:'あいち',愛知淑徳大学:'あいち',愛知工業大学:'愛工大 あいち',南山大学:'なんざん',西南学院大学:'西南',立命館アジア太平洋大学:'APU',公立はこだて未来大学:'はこだて 未来大',長岡技術科学大学:'長岡技大',豊橋技術科学大学:'豊橋技大',琉球大学:'沖縄',県立広島大学:'広島',東京大学:'東大',京都大学:'京大',一橋大学:'一橋',東京科学大学:'東工大 東京工業大学 医科歯科 科学大',大阪大学:'阪大',名古屋大学:'名大',東北大学:'東北大',九州大学:'九大',北海道大学:'北大',神戸大学:'神大',横浜国立大学:'横国',東京外国語大学:'外大 外語大',お茶の水女子大学:'お茶大',東京農工大学:'農工大',電気通信大学:'電通大',東京都立大学:'都立大 首都大',大阪公立大学:'阪公 大阪市立 大阪府立',横浜市立大学:'横市',早稲田大学:'早大 早稲田 そうけい 早慶',慶應義塾大学:'慶大 慶応 慶應 けいおう 早慶',上智大学:'上智 じょうち',東京理科大学:'理科大',明治大学:'明大 march マーチ',青山学院大学:'青学 march マーチ',立教大学:'march マーチ',中央大学:'中大 march マーチ',法政大学:'march マーチ',同志社大学:'関関同立',立命館大学:'立命 関関同立',関西大学:'関大 関関同立',関西学院大学:'関学 関関同立',芝浦工業大学:'芝浦',日本大学:'日大 日東駒専',東洋大学:'日東駒専',駒澤大学:'駒沢 日東駒専',専修大学:'日東駒専',京都産業大学:'京産 産近甲龍',近畿大学:'近大 産近甲龍',甲南大学:'産近甲龍',龍谷大学:'産近甲龍',東京電機大学:'電機大',國學院大學:'国学院',明治学院大学:'明学'};
+// 知名度のわりに難しい大学（河合塾 Kei-Net 2027年度入試ボーダー偏差値で確認、2026-12）
+const ANA=['国際教養大学','国際基督教大学','自治医科大学','産業医科大学','豊田工業大学','名古屋市立大学','京都府立大学','神戸市外国語大学','名古屋工業大学','京都工芸繊維大学','奈良女子大学'];
 function obUnivList(){const n=norm(OB.q||'');const L=UNIV.filter(u=>!n||norm(u[0]+(UAL[u[0]]||'')).includes(n)||u[0].startsWith('その他')).slice(0,n?30:UNIV.length);
-  return L.map(u=>`<button type="button" class="hit" data-obu="${esc(u[0])}"><span><b>${esc(u[0])}</b><small>${u[1]}・${LVN[u[2]]}レベル・${[u[4]&&'文系',u[5]&&'理系'].filter(Boolean).join('／')}</small></span><span class="plus">›</span></button>`).join('')||'<p class="obhint">見つかりません。「その他の国公立大学」か「その他の私立大学」を選んでください</p>'}
+  return L.map(u=>`<button type="button" class="hit" data-obu="${esc(u[0])}"><span><b>${esc(u[0])}</b><small>${ANA.includes(u[0])?'<em class="ana">穴場の難関</em>':''}${u[1]}・${LVN[u[2]]}レベル・${[u[4]&&'文系',u[5]&&'理系'].filter(Boolean).join('／')}</small></span><span class="plus">›</span></button>`).join('')||'<p class="obhint">見つかりません。「その他の国公立大学」か「その他の私立大学」を選んでください</p>'}
 function obSubjInfo(){const U=OB.U,u=univFind(U.name),sp=specParse(U.grp==='理系'?u[5]:u[4]),{niji,ct}=univSubjects(U);
   const grp=sp.groups.map((g,i)=>{const cur=(U.pick||{})['n'+i]||PICKS[g.k].slice(0,g.n);return `<div class="obpk"><small>${isKoku(u)?'個別試験':'試験'}で選ぶ科目（${g.n}つ）</small><div class="obchips">${PICKS[g.k].map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obpk="n${i}:${g.n}:${x}" aria-pressed="${cur.includes(x)}">${x}</button>`).join('')}</div></div>`}).join('');
   let ctp='';if(isKoku(u)){const R=U.grp==='理系',key=R?'cts':'ctso',n=R?2:2,from=R?PICKS.理:PICKS.社,cur=ct.filter(x=>from.includes(x));
@@ -2267,7 +2418,7 @@ function renderOb(){
   if(st===0)h=`<h2>名前は？</h2><input id="obNick" class="obdate" placeholder="ニックネーム" maxlength="20" value="${esc(OB.nick)}">${nx('次へ',1)}`;
   if(st===1)h=`<h2>いまの学年は？</h2><p class="obhint">受験の年を決めるのに使います</p><div class="oblv">${['高1','高2','高3','既卒'].map(g=>`<button type="button" data-obg="${g}" aria-pressed="${OB.grade===g}"><b>${g}</b><small>${examYear(g)}年の入試（共通テスト ${fmtD(ctDateOf(examYear(g)))}）</small></button>`).join('')}</div>`;
   if(st===2){if(OB.U&&!OB.U.grp){const u=univFind(OB.U.name);h=`<h2>${esc(u[0])}の<span class="hl">どっち？</span></h2><div class="oblv">${[['文系',u[4]],['理系',u[5]]].filter(x=>x[1]).map(([g,sp])=>`<button type="button" data-obgr="${g}"><b>${g}</b><small>${isKoku(u)?'個別試験：':''}${esc(specParse(sp).fixed.concat(specParse(sp).groups.map(x=>x.k+x.n)).join('・'))}</small></button>`).join('')}</div><button type="button" class="ghost" data-obuc style="width:100%;min-height:44px">ほかの大学にする</button>`}
-    else h=`<h2>志望校は<span class="hl">どこ？</span></h2><p class="obhint">ここから逆算して、合格までの参考書と毎日の計画を決めます</p><input id="obUq" class="obq" placeholder="大学名で探す（例：明治、阪大）" value="${esc(OB.q)}" autocomplete="off"><div class="obhits obul" id="obUl">${obUnivList()}</div>`}
+    else h=`<h2>志望校は<span class="hl">どこ？</span></h2><p class="obhint">ここから逆算して、合格までの参考書と毎日の計画を決めます</p><input id="obUq" class="obq" placeholder="大学名で探す（例：明治、阪大、穴場）" value="${esc(OB.q)}" autocomplete="off"><div class="obhits obul" id="obUl">${obUnivList()}</div>`}
   if(st===3){const I=obSubjInfo(),u=univFind(OB.U.name);
     h=`<h2>受ける科目</h2><p class="obhint">${esc(u[0])}（${esc(OB.U.grp)}）の一般選抜の主な科目の<b>おすすめ</b>です。学部・方式（英語を使わない方式、共通テスト利用など）で科目は違うので、<b>下の「科目を自分で変える」で、どの科目も外したり足したりできます</b>。最終的には募集要項で確認してください</p>
     <input id="obFac" class="obq" placeholder="学部（例：経済学部）※なくてもOK" value="${esc(OB.U.fac||'')}" maxlength="20">${I.grp}${I.ctp}${I.adj}
