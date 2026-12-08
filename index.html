@@ -73,6 +73,12 @@ button:disabled{opacity:.5;cursor:wait}
 <main class="band"><div class="wrap app">
 <section class="view" id="v-goal">
   <div class="panel acb"><button type="button" class="acbtn" data-go="books"><b>📚 参考書を追加・変更</b><small>表紙を撮って登録・名前で探す・過去問の設定</small></button><button type="button" class="acbtn" id="acPlan"><b>🎯 志望校から計画を作る</b><small>志望校を決めて、合格から逆算</small></button></div>
+  <div class="panel rsp" id="rsPanel"><h2>🔄 最初の状態に戻す</h2>
+    <p class="note" style="margin:0 0 10px">この端末に保存された計画・記録・設定をぜんぶ消して、初めて開いたときの状態に戻します（紹介スライドも出ます）。<b>ほかの人の端末には影響しません。</b></p>
+    <button type="button" id="rsOpen" style="width:100%;min-height:52px;border:2px solid #b91c1c;color:#b91c1c;background:#fff;font-weight:900">最初の状態に戻す</button>
+    <div id="rsBox" hidden style="margin-top:12px;display:grid;gap:10px"><p class="note" style="margin:0"><b>消したデータは元に戻せません。</b>残したいときは、先にページ下の「ファイルに書き出す」を押してください。</p>
+      <input id="rsWord" placeholder="「リセット」と入力" autocomplete="off">
+      <button type="button" class="pri" id="rsGo" disabled style="background:#b91c1c!important">この端末のデータを消して最初から</button></div></div>
   <div class="panel">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2>アカウント・目標</h2><button type="button" class="ghost" id="nmEdit" style="min-height:36px;font-size:13px;border-radius:999px">名前を変える</button></div>
     <div class="row" style="margin-top:0">
@@ -143,10 +149,7 @@ button:disabled{opacity:.5;cursor:wait}
     <p class="note" style="margin-top:0">記録はこのスマホ（ブラウザ）の中だけに保存されます。機種変更やブラウザを変えるときは、書き出したファイルを新しい方で読み込んでください。</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="bkExport">ファイルに書き出す</button><label class="lbtn" style="border:1.5px solid var(--line);font-weight:700">ファイルから読み込む<input type="file" id="bkImport" accept="application/json,.json" hidden></label></div>
     <p class="note" id="bkLast"></p>
-    <details class="badd" style="margin-top:12px"><summary>最初の状態に戻す（この端末のデータを消す）</summary><div class="baddf">
-      <p class="note" style="margin:0">この端末（ブラウザ）に保存された計画・記録・設定をすべて消して、初めて開いたときの状態に戻します。紹介スライドも、もう一度出ます。<b>ほかの人の端末には影響しません。</b>消したデータは元に戻せないので、先に上の「ファイルに書き出す」をおすすめします。</p>
-      <input id="rsWord" placeholder="確認のため「リセット」と入力" autocomplete="off">
-      <button type="button" class="pri" id="rsGo" disabled style="background:#b91c1c!important">この端末のデータを消して最初から</button></div></details>
+
     <p class="note" style="margin-top:14px"><button type="button" class="lnk" data-legal="terms">利用規約</button>・<button type="button" class="lnk" data-legal="privacy">プライバシーポリシー</button></p>
   </div>
   <div class="panel hsp"><h3>📲 アプリみたいに使う</h3><button type="button" class="pri" id="instBtn" hidden style="width:100%;margin:6px 0 10px">ホーム画面に追加する</button><ol><li>SafariでPlanPathを開く</li><li>下の共有ボタン（□に↑）→「ホーム画面に追加」</li><li>ホーム画面のアイコンから開くと、全画面で使えます</li></ol><button type="button" class="ghost" data-blk style="width:100%;border-radius:999px;min-height:40px">🔒 勉強中にSNSを開けなくする設定</button></div>
@@ -512,6 +515,7 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .cds{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin:2px 0 8px}.cds b{color:var(--ink)}
 .intro{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:56px 20px calc(24px + env(safe-area-inset-bottom))}
 .intro[hidden]{display:none}
+#rsBox[hidden]{display:none}
 .introskip{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--sub);font-weight:700;min-height:40px;padding:0 12px}
 .introtrk{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px}.introtrk::-webkit-scrollbar{display:none}
 .introtrk section{flex:0 0 100%;scroll-snap-align:center;padding:0 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -2715,6 +2719,7 @@ function webExtras(){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b){const w=b.dataset.legal;document.querySelectorAll('[data-lg]').forEach(x=>x.hidden=x.dataset.lg!==w);$('#legal').hidden=false;$('#legal').scrollTop=0;return}
     if(e.target.id==='legalX'||e.target.id==='legalOk')$('#legal').hidden=true});
   // 最初の状態に戻す（この端末だけ）
+  $('#rsOpen').onclick=()=>{const bx=$('#rsBox');bx.hidden=!bx.hidden;if(!bx.hidden)$('#rsWord').focus()};
   $('#rsWord').addEventListener('input',e=>{$('#rsGo').disabled=e.target.value.trim()!=='リセット'});
   $('#rsGo').onclick=async()=>{if($('#rsWord').value.trim()!=='リセット')return;
     try{if(db&&uid){const ref=db.doc(`data/users/${uid}/planner`);try{await ref.delete()}catch(e){await ref.set({})}}}catch(e){}
