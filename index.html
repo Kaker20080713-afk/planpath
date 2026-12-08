@@ -856,6 +856,11 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .dvh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dvh b{font-size:16px;color:color-mix(in srgb,var(--sc) 72%,#000)}
 .dvs{display:flex;align-items:center;gap:4px}.dvs button{min-height:38px;min-width:38px;padding:0 6px;font-weight:900;font-size:14px}.dvs input{width:68px;min-height:38px;text-align:center;font-size:20px;font-weight:900;padding:0 4px;color:var(--navy)}
 .dvr small{color:var(--sub);font-size:11.5px;font-weight:700;line-height:1.4}.dvq{text-align:left;margin:6px 0}.dvq small{font-weight:800;color:var(--sub);font-size:12px}
+.mk.mj{background:#f59e0b}.ctm.mjl{color:#d97706}
+.mkrev{background:#f6f5fa;border-radius:16px;padding:10px 12px;margin:10px 0;display:grid;gap:6px}.mkrev.ok{background:#ecfdf5}.mkrev b{font-size:14px}.mkrev small{color:var(--sub);font-size:12px;font-weight:700;line-height:1.5}
+.mkv em{font-style:normal;font-size:10.5px;color:var(--sub);margin-left:4px;font-weight:700}
+.mkrow{display:grid;grid-template-columns:3.6em 1fr 1fr 1fr;gap:4px;align-items:center}.mkrow span{font-size:12px;font-weight:900;color:color-mix(in srgb,var(--sc) 72%,#000)}.mkrow input{min-height:38px;padding:2px 6px;font-size:14px}
+.mkin{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
 .rmt{display:grid;gap:2px;padding:4px 0}.rmln{position:relative;height:64px}.rmln .rmb{top:2px;height:36px}
 .rmnm{position:absolute;top:41px;font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15;color:color-mix(in srgb,var(--sc) 70%,#000)}.rmnm small{display:block;font-size:9.5px;font-weight:700;color:var(--sub)}
 .rmr{min-height:0!important}
@@ -2155,14 +2160,14 @@ function renderCal(P){
   let cells='';for(let i=0;i<42;i++){const d=addD(start,i),k=ymd(d),p=byD[k],inM=d.getMonth()===m-1;
     if(i>=35&&d.getMonth()!==m-1&&d.getDate()<=7&&i%7===0)break;
     const mins=p?p.tasks.reduce((a,t)=>a+t.min,0):0,nd=p?p.tasks.filter(t=>S.done[t.id]).length:0,done=p&&p.tasks.length&&nd===p.tasks.length,over=p&&mins>hrs(d)*60*1.2&&mins>30;
-    const mark=k===S.end?'<i class="mk ex"></i>':p&&p.test&&p.test.length?'<i class="mk ts"></i>':p&&p.review?'<i class="mk rvw"></i>':'';
-    cells+=`<button type="button" class="cd${inM?'':' out'}${k===TODAY?' now':''}${k===calSel?' sel':''}${done?' done':''}" data-cd="${k}"><span class="dn">${d.getDate()}</span>${k===S.end?'<span class="ctm ex">試験</span>':mins?`<span class="ctm${over?' ov':''}">${tShort(mins)}</span>`:p&&p.review?'<span class="ctm rv">復習</span>':''}${p&&p.tasks.length?`<span class="cdots">${[...new Set(p.tasks.map(t=>t.b.s))].slice(0,4).map(x=>`<i style="background:${scol(x)}"></i>`).join('')}</span>`:''}${p&&p.tasks.length?`<i class="cpg" style="width:${nd/p.tasks.length*100}%"></i>`:''}${mark}</button>`}
+    const mark=k===S.end?'<i class="mk ex"></i>':mockOn(k).length?'<i class="mk mj"></i>':p&&p.test&&p.test.length?'<i class="mk ts"></i>':p&&p.review?'<i class="mk rvw"></i>':'';
+    cells+=`<button type="button" class="cd${inM?'':' out'}${k===TODAY?' now':''}${k===calSel?' sel':''}${done?' done':''}" data-cd="${k}"><span class="dn">${d.getDate()}</span>${k===S.end?'<span class="ctm ex">試験</span>':mockOn(k).length&&!mins?'<span class="ctm mjl">模試</span>':mins?`<span class="ctm${over?' ov':''}">${tShort(mins)}</span>`:p&&p.review?'<span class="ctm rv">復習</span>':''}${p&&p.tasks.length?`<span class="cdots">${[...new Set(p.tasks.map(t=>t.b.s))].slice(0,4).map(x=>`<i style="background:${scol(x)}"></i>`).join('')}</span>`:''}${p&&p.tasks.length?`<i class="cpg" style="width:${nd/p.tasks.length*100}%"></i>`:''}${mark}</button>`}
   const p=byD[calSel],d=parse(calSel);
-  const body=calSel===S.end?'<p class="rv">試験日</p>':!p?'<p class="muted">予定なし</p>':(p.review?'<p class="rv">総復習</p>':'')+p.tasks.map(taskHTML).join('')+testHTML(p)||'<p class="muted">お休み</p>';
+  const mkb=mockOn(calSel).map(m=>`<p class="rv">📝 ${esc(m.name)}（模試）</p>`).join(''),body=mkb+(calSel===S.end?'<p class="rv">試験日</p>':!p?'<p class="muted">予定なし</p>':(p.review?'<p class="rv">総復習</p>':'')+p.tasks.map(taskHTML).join('')+testHTML(p)||'<p class="muted">お休み</p>');
   el.innerHTML=`<div class="calh"><button type="button" class="ghost" data-cm="-1" aria-label="前の月">‹</button><b>${y}年${m}月</b><button type="button" class="ghost" data-cm="1" aria-label="次の月">›</button></div>
     <div class="cal">${'日月火水木金土'.split('').map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
     ${X.over>=60?`<div class="calwarn">⚠ 試験日までに入りきらない量 約${Math.round(X.over/60)}時間<br><small>「使える時間」を増やすか、参考書・過去問を減らすと全部入ります</small></div>`:''}
-    <div class="legend"><span>数字＝その日の予定時間</span><span class="ov">赤＝時間オーバー</span><span><i class="mk ts"></i>テスト</span></div>
+    <div class="legend"><span>数字＝その日の予定時間</span><span class="ov">赤＝時間オーバー</span><span><i class="mk ts"></i>テスト</span><span><i class="mk mj"></i>模試</span></div>
     <div class="cdet"><div class="cdh">${d.getMonth()+1}月${d.getDate()}日（${W[d.getDay()]}）${calSel===TODAY?' ・ 今日':''}</div>${p&&p.tasks.length?`<div class="cds"><span>予定 <b>${hm(p.tasks.reduce((a,t)=>a+t.min,0))}</b></span><span>使える時間 <b>${hrs(d)}時間</b></span><span>完了 <b>${p.tasks.filter(t=>S.done[t.id]).length}/${p.tasks.length}</b></span></div>`:''}${body}</div>`;
 }
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cd]');if(c){calSel=c.dataset.cd;if(calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);renderCal(S.plan);return}
@@ -2549,7 +2554,7 @@ document.addEventListener('click',async e=>{const id=e.target.id;if(!gpImg||!['g
 const VIEWS=['today','plan','coach','books','rec','goal'];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.body.dataset.v=v;
   VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);const tb=document.querySelector(`.tabs [data-go=${x}]`);if(!tb)return;tb.toggleAttribute('aria-current',x===v);if(x===v)tb.setAttribute('aria-current','page')});
-  if(v==='rec')requestAnimationFrame(()=>drawRep());
+  if(v==='rec'){try{renderMock()}catch(e){}requestAnimationFrame(()=>drawRep())}
   window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.go;if(location.hash==='#'+v)show();else location.hash=v});
 window.addEventListener('hashchange',show);
@@ -2565,19 +2570,51 @@ function autoRebase(){if(!S.plan||!S.plan.items||S.rebased===TODAY)return;try{co
   Object.keys(S.tprog||{}).forEach(id=>{if(id.slice(0,10)<TODAY)delete S.tprog[id]});S.carry=Object.assign(S.carry||{},carry);
   save();setTimeout(()=>toast(`できなかった${missed.length}件を、今日からの予定に組み直しました`),800)}catch(e){}}
 /* ---------- 模試の記録 ---------- */
+const JDG=['A','B','C','D','E'];
+const latestMock=()=>(S.mock||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).pop();
+const mockOn=k=>(S.mockPlan||[]).filter(m=>m.date===k);
+/* 最新の模試で偏差値を更新し、残りの計画を組み直す（進んだ分は残す） */
+function reviseByMock(){const m=latestMock();if(!m)return;const before={...(S.dev||{})},lines=[];
+  S.dev=S.dev||{};S.subj.forEach(s=>{if(m.dev[s]!=null){const o=S.dev[s]||devOf(s),n=m.dev[s];S.dev[s]=n;if(Math.abs(n-o)>=.5)lines.push(`${s} ${o}→${n}`)}});
+  S.devFrom=m.id;
+  if(S.plan&&S.univ){const X0=expand(),prog={};(X0.items||[]).forEach(x=>{prog[x.b.id]=doneUnits(X0,x.b.id)});
+    const rt=new Set(routeFor(S.univ,S.dev,S.target));
+    DATA.forEach(b=>{if(isPast(b)||b.kind||!S.subj.includes(b.s)||(S.fin||{})[b.id])return;const o=S.sel[b.id]=S.sel[b.id]||{};
+      if(rt.has(b.id)){o.on=true;o.r=roundsFor(b,S.dev[b.s]||50)}else if(!(prog[b.id]>0))o.on=false});
+    S.plan=autoPlan(prog)}
+  S.cur=Math.min(4,devLv(Object.values(S.dev).reduce((a,b)=>a+b,0)/Math.max(1,Object.keys(S.dev).length)));
+  save();syncCtl();renderRoute();renderOut();renderPast();renderMock();
+  return lines}
 function renderMock(){const el=$('#mock');if(!el)return;const L=(S.mock||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)),subs=[...new Set(L.flatMap(m=>Object.keys(m.dev)))];
   let chart='';if(L.length){const W2=320,H2=150,lo=Math.min(35,...L.flatMap(m=>Object.values(m.dev)))-2,hi=Math.max(75,...L.flatMap(m=>Object.values(m.dev)))+2,x=i=>L.length===1?W2/2:16+i*(W2-32)/(L.length-1),y=v=>10+(hi-v)/(hi-lo)*(H2-30);
     chart=`<svg viewBox="0 0 ${W2} ${H2}" class="mkc" aria-label="偏差値の推移">${[40,50,60,70].filter(v=>v>lo&&v<hi).map(v=>`<line x1="0" x2="${W2}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(31,29,71,.08)"/><text x="2" y="${y(v)-2}" font-size="9" fill="#9a99b0">${v}</text>`).join('')}
       ${subs.map(sb=>{const pts=L.map((m,i)=>m.dev[sb]!=null?[x(i),y(m.dev[sb])]:null).filter(Boolean);return `<polyline fill="none" stroke="${scol(sb)}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${scol(sb)}" stroke="#fff" stroke-width="1.5"/>`).join('')}).join('')}
       ${L.map((m,i)=>`<text x="${x(i)}" y="${H2-4}" font-size="9" text-anchor="middle" fill="#6b6a85">${fmtD(m.date)}</text>`).join('')}</svg>
       <div class="legend">${subs.map(sb=>`<span><i class="lg" style="background:${scol(sb)}"></i>${esc(sb)}</span>`).join('')}</div>`}
-  el.innerHTML=`<h3>模試の記録</h3>${chart}${L.slice().reverse().map((m,i)=>`<div class="mkr"><div><b>${esc(m.name)}</b><small>${fmtD(m.date)}</small></div><div class="mkv">${Object.entries(m.dev).map(([sb,v])=>`<span style="${scv(sb)}">${esc(sb)} <b>${v}</b></span>`).join('')}</div><button type="button" class="rm" data-mkdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px">模試の偏差値を入れると、教科ごとの伸びがグラフになります</p>'}
+  // 最新の模試 → 偏差値・計画の見直し
+  const lm=latestMock();let rev='';
+  if(lm){const ch=S.subj.filter(s=>lm.dev[s]!=null).map(s=>({s,o:devOf(s),n:lm.dev[s]})),diff=ch.filter(c=>Math.abs(c.n-c.o)>=.5),done=S.devFrom===lm.id;
+    rev=`<div class="mkrev${done?' ok':''}"><b>${done?'✓ 最新の模試（'+esc(lm.name)+'）は計画に反映ずみ':'最新の模試（'+esc(lm.name)+'）を計画に使う'}</b>
+      ${ch.length?`<div class="mkv">${ch.map(c=>`<span style="${scv(c.s)}">${esc(c.s)} ${done?'':c.o+'→'}<b>${c.n}</b>${done?'':c.n>c.o+.4?' ↑':c.n<c.o-.4?' ↓':''}</span>`).join('')}</div>`:'<small>いま選んでいる教科の偏差値が入っていません</small>'}
+      ${done?'':diff.length?`<small>偏差値が変わった教科は、始める本のレベル・周回数・過去問を始める時期が変わります。進んだ分は残ります。</small><button type="button" class="pri" data-mkrev style="width:100%;margin-top:8px">${S.univ?'この偏差値で計画を見直す':'この偏差値を記録する'}</button>`:'<small>いまの設定と同じ偏差値です。見直しは要りません。</small>'}
+      ${lm.j?`<small>志望校の判定：<b>${esc(lm.j)}</b>${/[DE]/.test(lm.j)?'。判定が低めなので、過去問の前に弱い教科の基礎を見直すのがおすすめです。':''}</small>`:''}</div>`}
+  const mp=(S.mockPlan||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).filter(m=>m.date>=TODAY);
+  el.innerHTML=`<h3>模試の記録</h3>${chart}${rev}${L.slice().reverse().map((m,i)=>`<div class="mkr"><div><b>${esc(m.name)}</b><small>${fmtD(m.date)}${m.j?' ・判定 '+esc(m.j):''}</small></div><div class="mkv">${Object.entries(m.dev).map(([sb,v])=>{const s=(m.sc||{})[sb];return `<span style="${scv(sb)}">${esc(sb)} <b>${v}</b>${s?`<em>${s[0]}/${s[1]}点</em>`:''}</span>`}).join('')}</div><button type="button" class="rm" data-mkdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px">模試の偏差値を入れると、教科ごとの伸びがグラフになり、計画にも使えます</p>'}
     <details class="badd"><summary>＋ 模試の結果を追加</summary><div class="baddf"><input id="mkN" placeholder="模試の名前（例：全統記述模試）" maxlength="20"><input type="date" id="mkD" value="${TODAY}">
-      <div class="mkin">${S.subj.map(sb=>`<label style="${scv(sb)}"><span>${esc(sb)}</span><input type="number" inputmode="decimal" min="20" max="90" step="0.1" data-mks="${esc(sb)}" placeholder="偏差値"></label>`).join('')}</div><button type="button" class="pri" id="mkAdd">記録する</button></div></details>`}
+      <label class="f">志望校の判定（わかれば）<select id="mkJ"><option value="">入れない</option>${JDG.map(j=>`<option>${j}</option>`).join('')}</select></label>
+      <div class="mkin">${S.subj.map(sb=>`<div class="mkrow" style="${scv(sb)}"><span>${esc(sb)}</span><input type="number" inputmode="decimal" min="20" max="90" step="0.1" data-mks="${esc(sb)}" placeholder="偏差値"><input type="number" inputmode="numeric" min="0" step="1" data-mkp="${esc(sb)}" placeholder="得点"><input type="number" inputmode="numeric" min="1" step="1" data-mkf="${esc(sb)}" placeholder="満点"></div>`).join('')}</div><p class="note" style="margin:0">得点・満点は書かなくてもOKです</p><button type="button" class="pri" id="mkAdd">記録する</button></div></details>
+    <h3 style="margin-top:16px;font-size:16px">次の模試の予定</h3>
+    ${mp.map(m=>`<div class="bli"><b>${esc(m.name)}</b><span>${fmtD(m.date)}（あと${Math.round((parse(m.date)-parse(TODAY))/864e5)}日）</span><button type="button" class="rm" data-mpdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px;margin:4px 0">まだありません</p>'}
+    <details class="badd"><summary>＋ 模試の予定を入れる</summary><div class="baddf"><input id="mpN" placeholder="模試の名前" maxlength="20"><input type="date" id="mpD" min="${TODAY}"><p class="note" style="margin:0">模試の日程は毎年かわります。申し込んだ模試の案内で日付を確かめて入れてください。入れると、カレンダーに「模試」と出ます。</p><button type="button" class="pri" id="mpAdd">予定に入れる</button></div></details>`}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-mkdel]');if(d){S.mock=(S.mock||[]).filter(m=>m.id!==d.dataset.mkdel);save();renderMock();return}
-  if(e.target.id==='mkAdd'){const dev={};document.querySelectorAll('[data-mks]').forEach(i=>{const v=parseFloat(i.value);if(v>=20&&v<=90)dev[i.dataset.mks]=Math.round(v*10)/10});
+  const pd=e.target.closest('[data-mpdel]');if(pd){S.mockPlan=(S.mockPlan||[]).filter(m=>m.id!==pd.dataset.mpdel);save();renderMock();if(S.plan)renderCal(S.plan);return}
+  if(e.target.closest('[data-mkrev]')){const had=!!S.plan,lines=reviseByMock();toast(lines&&lines.length?`偏差値を更新${had?'して、計画を見直しました':'しました'}（${lines.slice(0,2).join('、')}${lines.length>2?'ほか':''}）`:'見直しました');return}
+  if(e.target.id==='mpAdd'){const n=($('#mpN').value||'').trim()||'模試',dt=$('#mpD').value;if(!okDate(dt)){toast('日付を入れてください');return}
+    S.mockPlan=(S.mockPlan||[]).concat({id:'p'+Date.now().toString(36),name:n.slice(0,20),date:dt});save();renderMock();if(S.plan)renderCal(S.plan);toast('模試の予定を入れました');return}
+  if(e.target.id==='mkAdd'){const dev={},sc={};document.querySelectorAll('[data-mks]').forEach(i=>{const v=parseFloat(i.value),s=i.dataset.mks;if(v>=20&&v<=90)dev[s]=Math.round(v*10)/10;
+      const pt=parseFloat(document.querySelector(`[data-mkp="${s}"]`).value),fl=parseFloat(document.querySelector(`[data-mkf="${s}"]`).value);if(pt>=0&&fl>0&&pt<=fl)sc[s]=[Math.round(pt*10)/10,Math.round(fl)]});
     if(!Object.keys(dev).length){toast('偏差値を1つ以上入れてください');return}const date=okDate($('#mkD').value)?$('#mkD').value:TODAY;
-    S.mock=(S.mock||[]).concat({id:'k'+Date.now().toString(36),name:($('#mkN').value.trim()||'模試').slice(0,20),date,dev});save();renderMock();toast('模試の結果を記録しました')}});
+    S.mock=(S.mock||[]).concat({id:'k'+Date.now().toString(36),name:($('#mkN').value.trim()||'模試').slice(0,20),date,dev,sc,j:$('#mkJ').value||''});save();renderMock();toast('模試の結果を記録しました。下の「計画に使う」で計画を見直せます')}});
 autoRebase();
 syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();
 connect();
