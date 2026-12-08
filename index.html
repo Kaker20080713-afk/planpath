@@ -52,7 +52,7 @@ button:disabled{opacity:.5;cursor:wait}
 .goalrow input::placeholder{color:var(--sub);font-weight:500}
 </style>
 <header class="band cover"><div class="wrap" style="max-width:780px">
-  <div class="top"><span class="brand">Plan<em>Path</em></span><div class="me" id="me"><span>読み込み中…</span></div></div>
+  <div class="top"><span class="brand"><svg viewBox="0 0 24 24"><path d="M5 20C9 20 5 14 11 13S19 9 17 5" fill="none" stroke="#5148d9" stroke-width="3.4" stroke-linecap="round"/><circle cx="18" cy="4.6" r="2.6" fill="#f0b429"/></svg>Plan<em>Path</em></span><div class="me" id="me"><span>読み込み中…</span></div></div>
 </div></header>
 
 <style>
@@ -296,7 +296,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
   </div>
 </div>
-<div class="launch" id="launch" hidden role="dialog" aria-label="計画ができました"><div class="lrays"></div><div class="lparts" id="lparts"></div>
+<div class="splash" id="splash" hidden><div class="sin"><div id="splashRoad"></div><div class="sname">Plan<em>Path</em></div><div class="stag">合格までの道を、一歩ずつ。</div></div></div>
+<div class="launch" id="launch" hidden role="dialog" aria-label="計画ができました"><div class="lrays"></div><div class="lparts" id="lparts"></div><div class="lroad" id="lRoad"></div>
   <div class="lin"><div class="ldays">合格まで あと<b id="lDays"></b>日</div><h1 id="lBig"></h1><p id="lLine"></p><button type="button" class="pri obn" id="lGo">さあ、はじめる</button></div></div>
 <div class="intro" id="intro" hidden role="dialog" aria-label="PlanPathの紹介">
   <button type="button" class="introskip" id="introSkip">スキップ</button>
@@ -559,7 +560,7 @@ body[data-v=today] .focusbtn{display:inline-flex}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lparts{position:absolute;inset:0;pointer-events:none}.lparts i{position:absolute;bottom:-20px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:rise var(--t) var(--d) ease-out infinite}
 @keyframes rise{0%{transform:translate3d(0,0,0);opacity:0}15%{opacity:.9}100%{transform:translate3d(var(--dx),-105vh,0);opacity:0}}
-.lin{position:relative;text-align:center;padding:0 28px;max-width:440px}
+.lin{position:relative;margin-top:-90px;text-align:center;padding:0 28px;max-width:440px}
 .ldays{font-weight:800;font-size:16px;letter-spacing:.08em;color:#c9c3ff;animation:lup .6s .3s backwards}.ldays b{display:inline-block;font-size:64px;line-height:1;margin:0 6px;color:#fff;counter-reset:dn var(--dn);animation:cdn 1.6s .5s ease-out backwards}.ldays b:after{content:counter(dn)}
 @keyframes cdn{from{--dn:0}}
 .lin h1{color:#fff;font-size:34px;line-height:1.35;margin:18px 0 10px}.lin h1 span{display:inline-block;animation:lchar .55s calc(1s + var(--k)*.045s) cubic-bezier(.2,1.4,.4,1) backwards}
@@ -567,6 +568,24 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .lin p{font-size:19px;font-weight:800;color:#ffe9a8;margin-bottom:34px;animation:lup .7s 2.3s backwards}.lin .obn{animation:lup .6s 3s backwards,lpulse 2s 3.6s infinite;background:#fff!important;color:#3b2fc9!important}
 @keyframes lup{from{opacity:0;transform:translateY(16px)}}@keyframes lpulse{50%{transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.launch,.launch *{animation:none!important}.lparts{display:none}}
+
+/* ---- PlanPath＝計画の道。道を歩いて大学へ着くモチーフ ---- */
+.roadsvg{--rs:#dcd9fb;--rd:#fff;--bld:#5148d9;--bl2:#f0b429;width:100%;height:auto;display:block;overflow:visible}
+.roadsvg .rm path{fill:none;stroke:#fff;stroke-width:40;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:rdraw 2.4s .2s cubic-bezier(.45,.05,.4,1) forwards}
+.roadsvg .rs{fill:none;stroke:var(--rs);stroke-width:26;stroke-linecap:round}.roadsvg .rc{fill:none;stroke:var(--rd);stroke-width:2.5;stroke-dasharray:7 9;stroke-linecap:round}
+.roadsvg .fp{fill:none;stroke:var(--bld);opacity:.55;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 14}
+.roadsvg .wk{offset-path:path('M36 208 C 120 204 50 164 120 154 S 244 146 192 124 S 204 104 226 98');offset-rotate:0deg;animation:rwalk 2.4s .2s cubic-bezier(.45,.05,.4,1) both;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.roadsvg .uni{transform-box:fill-box;transform-origin:50% 100%;animation:runi .7s 2.5s cubic-bezier(.2,1.5,.4,1) backwards}
+.roadsvg .flg{transform-box:fill-box;transform-origin:0 50%;animation:rwave 1.6s 3.2s ease-in-out infinite alternate}
+@keyframes rdraw{to{stroke-dashoffset:0}}@keyframes rwalk{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes runi{from{opacity:0;transform:translateY(14px) scale(.4)}}@keyframes rwave{to{transform:scaleX(.7)}}
+.launch .roadsvg{--rs:rgba(255,255,255,.2);--rd:rgba(255,255,255,.8);--bld:#fff}
+.lroad{position:absolute;left:50%;bottom:0;width:min(250px,62vw);transform:translateX(-50%);opacity:.95}
+.splash{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;transition:opacity .5s}.splash[hidden]{display:none}.splash.out{opacity:0;pointer-events:none}
+.splash .sin{width:min(340px,86vw);text-align:center}.splash .sname{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-top:6px;animation:fup .7s 2.6s backwards}.splash .sname em{font-style:normal;font-weight:900;color:var(--indigo)}
+.splash .stag{color:var(--sub);font-weight:700;font-size:14px;margin-top:6px;animation:fup .7s 3s backwards}
+.brand svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
+@media(prefers-reduced-motion:reduce){.roadsvg .rm path{animation:none;stroke-dashoffset:0}.roadsvg .wk{animation:none;offset-distance:100%}.roadsvg .uni,.roadsvg .flg,.splash .sname,.splash .stag{animation:none}}
 .obq{font-size:17px;min-height:52px;border-radius:999px;padding-inline:18px;margin-bottom:6px}
 .obhits{text-align:left;margin-bottom:10px}
 .obb .rm{position:static;flex:none;margin-left:auto}
@@ -2160,6 +2179,10 @@ function renderOb(){
   if(st===2&&!OB.U){const q=$('#obUq');if(q&&OB.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function obBuild(){OB.pct=0;OB.k=0;const t0=Date.now(),T=2600;const tick=()=>{const r=Math.min(1,(Date.now()-t0)/T);OB.pct=Math.round(r*100);OB.k=Math.min(3,Math.floor(r*3.2));renderOb();if(r<1)setTimeout(tick,60);else setTimeout(obFinish,350)};tick()}
+function splashRun(){let seen=false;try{seen=sessionStorage.getItem('pp.splash')}catch(e){}if(seen)return;try{sessionStorage.setItem('pp.splash','1')}catch(e){}
+  const sp=$('#splash');$('#splashRoad').innerHTML=roadSVG();sp.hidden=false;sp.classList.remove('out');
+  const end=()=>{sp.classList.add('out');setTimeout(()=>{sp.hidden=true},520)};const tm=setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?1200:4000);
+  sp.onclick=()=>{clearTimeout(tm);end()}}
 function introAct(i){document.querySelectorAll('#introTrk section').forEach((x,k)=>x.classList.toggle('act',k===i))}
 function introShow(){const t=$('#introTrk'),d=document.querySelectorAll('#introDots i');$('#intro').hidden=false;t.scrollLeft=0;d.forEach((x,i)=>x.classList.toggle('on',i===0));$('#introNext').textContent='次へ';introAct(0)}
 function introEnd(){S.introSeen=true;save();$('#intro').hidden=true}
@@ -2168,6 +2191,13 @@ function introEnd(){S.introSeen=true;save();$('#intro').hidden=true}
   document.addEventListener('scroll',e=>{if(e.target.id==='introTrk')upd()},true);
   document.addEventListener('click',e=>{if(e.target.id==='introSkip'){introEnd();return}
     if(e.target.id==='introNext'){const i=idx();if(i>=2){introEnd()}else{t().scrollTo({left:(i+1)*t().clientWidth,behavior:'smooth'});setTimeout(upd,350)}}})})();
+const ROAD_D='M36 208 C 120 204 50 164 120 154 S 244 146 192 124 S 204 104 226 98';
+let roadN=0;
+function roadSVG(){const id='rm'+(++roadN);
+  return `<svg class="roadsvg" viewBox="0 0 280 230" aria-hidden="true"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="320" height="270" class="rm"><path d="${ROAD_D}" pathLength="1"/></mask></defs>
+  <g class="rg" mask="url(#${id})"><path class="rs" d="${ROAD_D}"/><path class="rc" d="${ROAD_D}"/><path class="fp" d="${ROAD_D}"/></g>
+  <g class="uni"><path d="M200 50h52v-4l-26-16-26 16z" fill="var(--bld)"/><rect x="204" y="50" width="44" height="6" fill="var(--bl2)"/><g fill="var(--bld)"><rect x="207" y="56" width="5" height="22"/><rect x="220" y="56" width="5" height="22"/><rect x="233" y="56" width="5" height="22"/><rect x="244" y="56" width="4" height="22"/></g><rect x="200" y="78" width="52" height="5" rx="1.5" fill="var(--bld)"/><rect x="196" y="83" width="60" height="5" rx="1.5" fill="var(--bld)" opacity=".7"/><circle cx="226" cy="41" r="3.2" fill="var(--bl2)"/><path d="M226 30v-11" stroke="var(--bld)" stroke-width="2"/><path class="flg" d="M226 19l14 4-14 5z" fill="#e0527a"/></g>
+  <g class="wk"><circle r="9" fill="#fff"/><circle r="6" fill="#5148d9"/></g></svg>`}
 const LAUNCH=['ここから、すべてが始まる。','道はもう引けた。あとは、一歩ずつ。','昨日までの自分を、今日から超える。','計画はできた。あとは、やるだけ。'];
 function launchShow(){const days=Math.max(0,Math.round((parse(S.end)-parse(TODAY))/864e5)),sc=(S.school||(S.univ&&S.univ.name)||'志望校').slice(0,14),nm=S.nick?S.nick+'、':'';
   const line=LAUNCH[Math.floor(Math.random()*LAUNCH.length)];
@@ -2176,7 +2206,7 @@ function launchShow(){const days=Math.max(0,Math.round((parse(S.end)-parse(TODAY
   $('#lLine').textContent=nm+line;
   const cols=['#ffd166','#ff7a9c','#7be0ff','#b9a8ff','#ffffff'];
   $('#lparts').innerHTML=[...Array(26)].map(()=>`<i style="--x:${Math.random()*100}%;--s:${4+Math.random()*8}px;--c:${cols[Math.floor(Math.random()*cols.length)]};--t:${4+Math.random()*4}s;--d:${(Math.random()*4).toFixed(2)}s;--dx:${(Math.random()*80-40).toFixed(0)}px"></i>`).join('');
-  $('#launch').hidden=false}
+  $('#lRoad').innerHTML=roadSVG();$('#launch').hidden=false}
 document.addEventListener('click',e=>{if(e.target.id==='lGo')$('#launch').hidden=true});
 function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.dev=S.dev?{...S.dev}:{};OB.target=S.target||3;OB.end='';
   OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb();if(!re&&!S.onboarded&&!S.introSeen)introShow()}
@@ -2738,7 +2768,7 @@ document.addEventListener('click',e=>{const jb=e.target.closest('[data-mkj]');if
     const mv=$('#mkN').value;if(!mv){toast('模試を選んでください');return}const mname=mv==='__other'?($('#mkN2').value.trim()||'模試'):mv;
     S.mock=(S.mock||[]).concat({id:'k'+Date.now().toString(36),name:mname.slice(0,24),date,dev,sc,j:$('#mkJ').dataset.v||''});save();renderMock();toast('模試の結果を記録しました。下の「計画に使う」で計画を見直せます')}});
 autoRebase();
-syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();seRestore();
+syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();seRestore();splashRun();
 connect();
 }
 </script>
