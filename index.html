@@ -851,6 +851,7 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .rpb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}.rpb .cov.xs{width:34px}.rpb small{font-size:11px;color:var(--sub)}
 .roadn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.roadn div{border-radius:14px;padding:8px 10px;background:#f6f5fa}.roadn small{display:block;font-size:11px;color:var(--sub)}.roadn b{font-size:17px;color:var(--navy)}
 .roadv{font-size:13px;font-weight:800;margin:8px 0 0}.roadv.ok{color:#16a34a}.roadv.tight{color:#d97706}.roadv.ng{color:#e5484d}
+.lvch button{min-height:36px;padding:4px 12px;font-size:13px}.lvch{margin-top:4px}.obc{align-items:flex-start}.obcs select{width:auto;min-height:34px;padding:2px 8px;margin:4px 0 2px;font-size:14px}.obcl{display:flex;gap:4px;flex-wrap:wrap}
 .rmt{display:grid;gap:2px;padding:4px 0}.rmln{position:relative;height:64px}.rmln .rmb{top:2px;height:36px}
 .rmnm{position:absolute;top:41px;font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15;color:color-mix(in srgb,var(--sc) 70%,#000)}.rmnm small{display:block;font-size:9.5px;font-weight:700;color:var(--sub)}
 .rmr{min-height:0!important}
@@ -1909,7 +1910,9 @@ function routeFor(U,cur,target){const {niji,ct}=univSubjects(U),u=univFind(U.nam
 const OB={sch:null,dayH:null,step:0,subj:[],target:3,cur:1,end:'',pick:{},nick:'',chosen:[],customs:[],stat:{},tab:'',cat:'',more:0,wd:3,we:6,from:'19:00',grade:'高3',U:null,q:''};
 const OBN=10; // 0名前 1学年 2志望校 3科目 4今の実力 5ふだんの予定 6曜日ごとの時間 7持っている本 8逆算 9作成中
 function obChosenHTML(){const bs=books();const rows=OB.chosen.map(id=>{const b=bs.find(x=>x.id===id);return b?`<div class="obb" style="${scv(b.s)}"><span>${esc(b.name)}<small>${esc(b.s)}・Lv${b.lv}</small></span><button type="button" class="rm" data-obrm="${id}" aria-label="外す">×</button></div>`:''}).join('')
-  +OB.customs.map((c,i)=>`<div class="obb" style="${scv(c.s)}"><span>${esc(c.name)}<small>${esc(c.s)}・自分で追加（分量はあとで直せます）</small></span><button type="button" class="rm" data-obrmc="${i}" aria-label="外す">×</button></div>`).join('');
+  +OB.customs.map((c,i)=>`<div class="obb obc" style="${scv(c.s)}"><span>${esc(c.name)}<small>自分で追加（分量はあとで直せます）</small>
+    <span class="obcs"><select data-obcs="${i}" aria-label="教科">${SUBJ.map(x=>`<option${x===c.s?' selected':''}>${x}</option>`).join('')}</select></span>
+    <span class="chips lvch obcl">${[1,2,3,4].map(l=>`<button type="button" data-obcl="${i}:${l}" aria-pressed="${(c.lv||2)===l}">${l}.${['基礎','標準','応用','難関'][l-1]}</button>`).join('')}</span></span><button type="button" class="rm" data-obrmc="${i}" aria-label="外す">×</button></div>`).join('');
   return rows||'<p class="obhint">まだありません。上で探して追加してください（あとからでもOK）</p>'}
 function obHits(q){const n=norm(q);if(!n){$('#obHits').innerHTML='';return}
   const hits=books().filter(b=>!isPast(b)&&!b.custom&&!OB.chosen.includes(b.id)&&norm(b.name+(b.full||'')+b.cat+b.s).includes(n)).sort((a,b)=>(OB.subj.includes(b.s)?1:0)-(OB.subj.includes(a.s)?1:0)).slice(0,6);
@@ -1952,7 +1955,7 @@ function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=
   rt.forEach(id=>{const b=DATA.find(x=>x.id===id);if(!b||ownKey.has(b.s+'|'+b.cat+'|'+b.lv)&&!own.includes(id))return;S.sel[id]={...(S.sel[id]||{}),on:true}});
   own.forEach(id=>{const b=DATA.find(x=>x.id===id);S.sel[id]={...(S.sel[id]||{}),on:true};if(b&&!S.subj.includes(b.s))S.subj.push(b.s)});
   OB.chosen.filter(id=>OB.stat[id]==='done').forEach(id=>{S.fin[id]=true;S.sel[id]={...(S.sel[id]||{}),on:false}});
-  OB.customs.forEach(c=>{if(S.custom.some(x=>x.name===c.name))return;const id='u'+Math.random().toString(36).slice(2,8);S.custom.push({id,s:c.s,cat:'参考書',name:c.name,lv:S.target,unit:'ページ',n:200,min:4,custom:true});S.sel[id]={on:true,r:1}});
+  OB.customs.forEach(c=>{if(S.custom.some(x=>x.name===c.name))return;const id='u'+Math.random().toString(36).slice(2,8);S.custom.push({id,s:c.s,cat:'参考書',name:c.name,lv:c.lv||2,unit:'ページ',n:200,min:4,custom:true});S.sel[id]={on:true,r:1}});
   // 過去問：共テ（使う科目）と志望校の赤本
   S.plan=null;Object.keys(CTP).forEach(s=>CTP[s].forEach(([k,l,d])=>{const on=ct.includes(s),p=((S.ct||{}).parts||{})[k];if(on||(p&&p.on))ctSet(k,s,l,d,on,6,1)}));
   S.custom=S.custom.filter(b=>{if(b.kind==='univ'){delete S.sel[b.id];return false}return true});
@@ -2052,9 +2055,10 @@ document.addEventListener('click',e=>{
       let cur=P[k]||(k==='cts'?I.ct.filter(s=>PICKS.理.includes(s)):k==='ctso'?I.ct.filter(s=>PICKS.社.includes(s)):(()=>{const u=univFind(OB.U.name),g=specParse(OB.U.grp==='理系'?u[5]:u[4]).groups[+k.slice(1)];return PICKS[g.k].slice(0,g.n)})());
       cur=cur.includes(v)?cur.filter(s=>s!==v):[...cur,v];if(cur.length>+n)cur=cur.slice(-n);if(!cur.length)return;P[k]=cur}
     const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy;return}
+  const cl=e.target.closest('[data-obcl]');if(cl){const [i,l]=cl.dataset.obcl.split(':');OB.customs[+i].lv=+l;$('#obChosen').innerHTML=obChosenHTML();return}
   const oa=e.target.closest('[data-obadd],[data-obrm],[data-obrmc],[data-obcus]');
   if(oa){if(oa.dataset.obadd)OB.chosen.push(oa.dataset.obadd);else if(oa.dataset.obrm)OB.chosen=OB.chosen.filter(x=>x!==oa.dataset.obrm);else if(oa.dataset.obrmc!==undefined)OB.customs.splice(+oa.dataset.obrmc,1);
-    else{const q=$('#obQ').value.trim();if(q)OB.customs.push({name:q.slice(0,60),s:OB.subj[0]||'英語'})}
+    else{const q=$('#obQ').value.trim();if(q)OB.customs.push({name:q.slice(0,60),s:OB.subj[0]||'英語',lv:Math.min(4,Math.max(1,OB.cur||2))})}
     const qq=$('#obQ');if(qq&&!oa.dataset.obrm&&oa.dataset.obrmc===undefined){qq.value='';$('#obHits').innerHTML=''}$('#obChosen').innerHTML=obChosenHTML();if(qq)qq.focus();return}
   const t=e.target.closest('[data-obnext],[data-obback],[data-ob],[data-obg],[data-obu],[data-obgr],[data-obuc],[data-obcur]');if(!t)return;const d=t.dataset;
   if(d.ob){if(!OB.re)S.onboarded=true;save();$('#ob').hidden=true;return}
@@ -2075,6 +2079,7 @@ document.addEventListener('input',e=>{if(e.target.id==='obQ')obHits(e.target.val
   if(e.target.id==='obUq'){OB.q=e.target.value;$('#obUl').innerHTML=obUnivList()}
   if(e.target.id==='obEnd'&&okDate(e.target.value)&&e.target.value>TODAY){OB.end=e.target.value;clearTimeout(OB.tm);OB.tm=setTimeout(()=>{const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy},500)}});
 document.addEventListener('change',e=>{const sv=e.target.dataset&&e.target.dataset.schv,so=e.target.dataset&&e.target.dataset.scho;
+  if(e.target.dataset&&e.target.dataset.obcs!==undefined&&OB.customs[+e.target.dataset.obcs]){OB.customs[+e.target.dataset.obcs].s=e.target.value;return}
   if((sv||so)&&OB.sch){if(so)OB.sch[so].on=e.target.checked;else if(sv==='commute')OB.sch.commute=+e.target.value;else if(sv.includes('.')){const [k,f]=sv.split('.');OB.sch[k][f]=e.target.value}else OB.sch[sv]=e.target.value;const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy;return}
   if(e.target.id==='obCtUse'&&OB.U){OB.U.ctUse=e.target.checked;const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy}});
 document.addEventListener('keydown',e=>{if(e.target.id==='obNick'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();document.querySelector('[data-obnext]').click()}});
@@ -2143,8 +2148,8 @@ let SH=null;
 const UNITS=['問','ページ','語','題','回','章','講','例文'];
 function openSheet(id,subj){
   const b=id?books().find(x=>x.id===id):null,o=id?(S.sel[id]||{}):{};
-  SH=b?{id,isNew:false,custom:!!b.custom,name:b.name,s:b.s,cat:b.cat,unit:b.unit,from:b.st||1,to:(b.st||1)+b.n-1,min:b.min,r:b.rounds,rate:b.rate||1,end:o.endDate||'',done:o.doneN||0,memo:o.memo||''}
-    :{id:null,isNew:true,custom:true,name:'',s:subj||S.subj[0]||'英語',cat:'',unit:'問',from:1,to:100,min:5,r:2,rate:.7,end:'',done:0,memo:''};
+  SH=b?{id,isNew:false,custom:!!b.custom,lv:b.lv||2,name:b.name,s:b.s,cat:b.cat,unit:b.unit,from:b.st||1,to:(b.st||1)+b.n-1,min:b.min,r:b.rounds,rate:b.rate||1,end:o.endDate||'',done:o.doneN||0,memo:o.memo||''}
+    :{id:null,isNew:true,custom:true,lv:Math.min(4,Math.max(1,S.cur||2)),name:'',s:subj||S.subj[0]||'英語',cat:'',unit:'問',from:1,to:100,min:5,r:2,rate:.7,end:'',done:0,memo:''};
   $('#sheet').hidden=false;drawSheet();setTimeout(()=>{const f=$('#shName');if(SH.isNew&&f)f.focus()},50)}
 function shCalc(){const n=Math.max(1,SH.to-SH.from+1),b={n,min:SH.min,rounds:SH.r,rate:SH.rate},one=n*SH.min,tot=bookTotal(b),left=Math.max(0,tot-Math.min(n,SH.done)*SH.min);
   const start=TODAY>S.start?TODAY:S.start,wh=Math.max(1,(+S.wd||0)*5+(+S.we||0)*2);
@@ -2156,6 +2161,7 @@ function drawSheet(){
   $('#shBody').innerHTML=`<h2>${SH.isNew?'参考書を追加':'参考書の詳細'}</h2>
   <label class="f">書名<input id="shName" data-sh="name" value="${esc(SH.name)}" placeholder="例：英文法ファイナル問題集"></label>
   <div class="shg">
+    ${SH.custom?`<div class="f" style="grid-column:1/-1">レベル（やさしい→難しい。ルートの順番に使います）<div class="chips lvch">${[1,2,3,4].map(i=>`<button type="button" data-shlv="${i}" aria-pressed="${+SH.lv===i}">${i}. ${['基礎','標準','応用','難関'][i-1]}</button>`).join('')}</div><small class="note" style="margin:2px 0 0">${['中学〜教科書レベル。最初にやる本','共テ・日東駒専レベル','MARCH・地方国立レベル','早慶・難関国立レベル'][SH.lv-1]}</small></div>`:''}
     <label class="f">教科${sel('s',SUBJ,SH.s)}</label>
     <label class="f">分野<input data-sh="cat" value="${esc(SH.cat)}" placeholder="文法・長文など" list="cats"></label>
     <label class="f">単位${sel('unit',UNITS,SH.unit)}</label>
@@ -2180,6 +2186,7 @@ function drawSheet(){
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.sh;if(!k||!SH)return;const v=e.target.value;
   SH[k]=['min','from','to','r','rate','done'].includes(k)?(v===''?0:+v):v;if(k==='from'&&SH.to<SH.from)SH.to=SH.from;
   const pos=e.target.selectionStart,id=e.target.dataset.sh;drawSheet();const el=document.querySelector(`[data-sh="${id}"]`);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(_){}}});
+document.addEventListener('click',e=>{const l=e.target.closest('[data-shlv]');if(l&&SH){SH.lv=+l.dataset.shlv;drawSheet()}});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.sh;if(!k||!SH||e.target.tagName!=='SELECT')return;SH[k]=['r','rate'].includes(k)?+e.target.value:e.target.value;drawSheet()});
 document.addEventListener('click',e=>{
   if(e.target.id==='shClose'||e.target.id==='sheet'){$('#sheet').hidden=true;SH=null;return}
@@ -2189,8 +2196,8 @@ document.addEventListener('click',e=>{
   if(!SH.name.trim()){toast('書名を入れてください');return}
   const c=shCalc(),n=c.n,st=Math.max(0,Math.round(SH.from)),min=Math.max(.1,+SH.min||1),r=Math.max(1,Math.round(SH.r)),done=Math.min(n,Math.max(0,Math.round(SH.done)));
   let id=SH.id;
-  if(SH.isNew){id='u'+Math.random().toString(36).slice(2,8);S.custom.push({id,s:SH.s,cat:SH.cat||'参考書',name:SH.name.trim(),lv:S.target,unit:SH.unit,n,st,min,custom:true})}
-  else if(SH.custom){const cb=S.custom.find(b=>b.id===id);Object.assign(cb,{s:SH.s,cat:SH.cat||cb.cat,name:SH.name.trim(),unit:SH.unit,n,st,min})}
+  if(SH.isNew){id='u'+Math.random().toString(36).slice(2,8);S.custom.push({id,s:SH.s,cat:SH.cat||'参考書',name:SH.name.trim(),lv:+SH.lv||2,unit:SH.unit,n,st,min,custom:true})}
+  else if(SH.custom){const cb=S.custom.find(b=>b.id===id);Object.assign(cb,{s:SH.s,cat:SH.cat||cb.cat,name:SH.name.trim(),lv:+SH.lv||cb.lv||2,unit:SH.unit,n,st,min})}
   S.sel[id]={...(S.sel[id]||{}),on:true,r,rate:+SH.rate||1,n,st,min,endDate:SH.end||undefined,doneN:done,memo:SH.memo};
   if(!S.subj.includes(SH.s))S.subj.push(SH.s);
   if(S.plan&&S.plan.items){const start=TODAY>S.plan.from?TODAY:S.plan.from;S.plan.items=S.plan.items.filter(x=>x.id!==id);
