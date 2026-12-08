@@ -143,6 +143,10 @@ button:disabled{opacity:.5;cursor:wait}
     <p class="note" style="margin-top:0">記録はこのスマホ（ブラウザ）の中だけに保存されます。機種変更やブラウザを変えるときは、書き出したファイルを新しい方で読み込んでください。</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="bkExport">ファイルに書き出す</button><label class="lbtn" style="border:1.5px solid var(--line);font-weight:700">ファイルから読み込む<input type="file" id="bkImport" accept="application/json,.json" hidden></label></div>
     <p class="note" id="bkLast"></p>
+    <details class="badd" style="margin-top:12px"><summary>最初の状態に戻す（この端末のデータを消す）</summary><div class="baddf">
+      <p class="note" style="margin:0">この端末（ブラウザ）に保存された計画・記録・設定をすべて消して、初めて開いたときの状態に戻します。紹介スライドも、もう一度出ます。<b>ほかの人の端末には影響しません。</b>消したデータは元に戻せないので、先に上の「ファイルに書き出す」をおすすめします。</p>
+      <input id="rsWord" placeholder="確認のため「リセット」と入力" autocomplete="off">
+      <button type="button" class="pri" id="rsGo" disabled style="background:#b91c1c!important">この端末のデータを消して最初から</button></div></details>
     <p class="note" style="margin-top:14px"><button type="button" class="lnk" data-legal="terms">利用規約</button>・<button type="button" class="lnk" data-legal="privacy">プライバシーポリシー</button></p>
   </div>
   <div class="panel hsp"><h3>📲 アプリみたいに使う</h3><button type="button" class="pri" id="instBtn" hidden style="width:100%;margin:6px 0 10px">ホーム画面に追加する</button><ol><li>SafariでPlanPathを開く</li><li>下の共有ボタン（□に↑）→「ホーム画面に追加」</li><li>ホーム画面のアイコンから開くと、全画面で使えます</li></ol><button type="button" class="ghost" data-blk style="width:100%;border-radius:999px;min-height:40px">🔒 勉強中にSNSを開けなくする設定</button></div>
@@ -2710,6 +2714,13 @@ function webExtras(){
   // 利用規約・プライバシー
   document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b){const w=b.dataset.legal;document.querySelectorAll('[data-lg]').forEach(x=>x.hidden=x.dataset.lg!==w);$('#legal').hidden=false;$('#legal').scrollTop=0;return}
     if(e.target.id==='legalX'||e.target.id==='legalOk')$('#legal').hidden=true});
+  // 最初の状態に戻す（この端末だけ）
+  $('#rsWord').addEventListener('input',e=>{$('#rsGo').disabled=e.target.value.trim()!=='リセット'});
+  $('#rsGo').onclick=async()=>{if($('#rsWord').value.trim()!=='リセット')return;
+    try{if(db&&uid){const ref=db.doc(`data/users/${uid}/planner`);try{await ref.delete()}catch(e){await ref.set({})}}}catch(e){}
+    try{localStorage.clear();sessionStorage.clear()}catch(e){}
+    try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+    t('消しました。最初から始めます');setTimeout(()=>{location.hash='';location.reload()},600)};
   // バックアップ
   const last=()=>{const v=localStorage.getItem('pp.lastExport');$('#bkLast').textContent=v?`最後に書き出した日：${v}`:'まだ書き出していません'};
   try{last()}catch(e){}
