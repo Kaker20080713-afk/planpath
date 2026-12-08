@@ -1997,7 +1997,7 @@ function renderOb(){
   if(st===2&&!OB.U){const q=$('#obUq');if(q&&OB.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function obBuild(){OB.pct=0;OB.k=0;const t0=Date.now(),T=2600;const tick=()=>{const r=Math.min(1,(Date.now()-t0)/T);OB.pct=Math.round(r*100);OB.k=Math.min(3,Math.floor(r*3.2));renderOb();if(r<1)setTimeout(tick,60);else setTimeout(obFinish,350)};tick()}
-function onboard(re){if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.target=S.target||3;OB.end='';
+function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.target=S.target||3;OB.end='';
   OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb()}
 function obFinish(){
   obApply();S.onboarded=true;S.done={};save();$('#ob').hidden=true;syncCtl();renderRoute();renderMe();renderPast();
