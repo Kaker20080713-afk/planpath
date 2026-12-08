@@ -198,12 +198,14 @@ button:disabled{opacity:.5;cursor:wait}
   <p class="sub2" id="substat"></p><div id="rival"></div></div>
   <div class="today" id="today"></div>
   <div class="panel rep revtop" id="revnote"></div>
+  <div class="panel rep" id="fcard"></div>
   <div id="coach"></div>
   <div class="panel rep" id="friends"></div>
 </section>
 <section class="view" id="v-rec">
   <h2 style="margin:4px 0 12px">記録</h2>
   <div class="panel rep" id="report"></div>
+  <div class="panel rep" id="heat"></div>
   <div class="panel rep" id="mock"></div>
   <div class="panel rep" id="prog"></div>
   <div class="panel rep" id="ach"></div>
@@ -297,6 +299,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
 </div>
 <div class="splash" id="splash" hidden><div class="sin"><div id="splashRoad"></div><div class="sname">Plan<em>Path</em></div><div class="stag">合格までの道を、一歩ずつ。</div></div></div>
+<div class="fcov" id="fcov" hidden role="dialog" aria-label="暗記カード"><div class="fcbox" id="fcbox"></div></div>
 <div class="launch" id="launch" hidden role="dialog" aria-label="計画ができました"><div class="lrays"></div><div class="lparts" id="lparts"></div><div class="lroad" id="lRoad"></div>
   <div class="lin"><div class="ldays">合格まで あと<b id="lDays"></b>日</div><h1 id="lBig"></h1><p id="lLine"></p><button type="button" class="pri obn" id="lGo">さあ、はじめる</button></div></div>
 <div class="intro" id="intro" hidden role="dialog" aria-label="PlanPathの紹介">
@@ -586,6 +589,20 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .splash .stag{color:var(--sub);font-weight:700;font-size:14px;margin-top:6px;animation:fup .7s 3s backwards}
 .brand svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}
 @media(prefers-reduced-motion:reduce){.roadsvg .rm path{animation:none;stroke-dashoffset:0}.roadsvg .wk{animation:none;offset-distance:100%}.roadsvg .uni,.roadsvg .flg,.splash .sname,.splash .stag{animation:none}}
+
+/* ---- 暗記カード・学習ヒートマップ ---- */
+.fcov{position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:20px 16px 40px}.fcov[hidden]{display:none}.fcbox{max-width:520px;margin:0 auto}
+.fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.fch h2{font-size:22px}
+.fcd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.fcd b{font-size:16px}.fcd small{color:var(--sub);display:block}
+.fcd .fcb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.fcd button{min-height:38px;font-size:13px;padding:0 12px}
+.fccard{min-height:230px;border-radius:24px;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;padding:24px;text-align:center;font-size:22px;font-weight:800;line-height:1.5;margin:10px 0 14px;white-space:pre-wrap;box-shadow:0 14px 30px -18px rgba(81,72,217,.5);animation:fcin .25s}
+@keyframes fcin{from{opacity:0;transform:translateY(8px)}}.fccard small{display:block;color:var(--sub);font-size:12px;margin-bottom:8px;font-weight:700}
+.fcans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fcans button{min-height:56px;font-weight:900}.fcans .no{background:#fee2e2;color:#b91c1c;border:0}.fcans .mid{background:#fef3c7;color:#92400e;border:0}.fcans .ok{background:#dcfce7;color:#15803d;border:0}
+.fcprog{height:6px;border-radius:3px;background:rgba(15,23,42,.08);overflow:hidden;margin-bottom:6px}.fcprog i{display:block;height:100%;background:var(--g);transition:width .3s}
+.fcov textarea,.fcov input{width:100%;margin-top:6px}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;margin:10px 0 6px}.hm i{aspect-ratio:1;border-radius:3px;background:rgba(15,23,42,.07)}
+.hm i.l1{background:#cfd0f7}.hm i.l2{background:#9d99ef}.hm i.l3{background:#6d63e6}.hm i.l4{background:#4338ca}.hm i.t{outline:2px solid #f0b429}
+.hml{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub)}.hml span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 2px;vertical-align:-1px}
 .obq{font-size:17px;min-height:52px;border-radius:999px;padding-inline:18px;margin-bottom:6px}
 .obhits{text-align:left;margin-bottom:10px}
 .obb .rm{position:static;flex:none;margin-left:auto}
@@ -1594,7 +1611,7 @@ function renderOut(){
   $('#stats').innerHTML=`<div><small class="c1">連続達成</small><b>${streak(X.days)}<i>日</i></b></div>
     <div class="mid"><small class="c2">今日の勉強</small><b class="${tAll?(fm>=tAll?'ok':'ng'):''}">${fm>=60?`${Math.floor(fm/60)}<i>時間</i>${fm%60?`${fm%60}<i>分</i>`:''}`:`${fm}<i>分</i>`}</b><em class="goalt">目標 ${tAll?hm(tAll):'なし'}</em></div>
     <div><small class="c3">${S.school?esc(S.school.length>8?S.school.slice(0,8)+"…":S.school):"試験"}まで</small><b>${left}<i>日</i></b></div>`;
-  renderReport();renderAch();renderRev();renderRival();renderFriends();if(S.share)frSync();
+  renderReport();renderAch();renderRev();renderFc();renderHeat();renderRival();renderFriends();if(S.share)frSync();
   $('#substat').textContent=`勉強日の平均 ${hm(avg)} ・ 参考書 ${X.items.length}冊`;
   renderMe();
   const over=X.days.filter(p=>{const m=p.tasks.reduce((s,t)=>s+t.min,0);return m>hrs(parse(p.date))*60*1.2&&m>30}).length;
@@ -1715,6 +1732,61 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(q
   if(e.target.id==='qGo'){const m=Math.round(+$('#qMin').value);if(!(m>0)){toast('分を入れてください');return}$('#qMin').value='';$('#qIn').hidden=true;addToday(m)}});
 document.addEventListener('click',e=>{if(e.target.id!=='lAdd')return;const m=Math.round(+$('#lMin').value);if(!(m>0)){toast('分を入れてください');return}logAdd($('#lBook').value,m);toast(`${m}分を記録しました`)});
 
+
+/* ---------- 暗記カード（忘れかけたころに出す：1・2・4・8・16・32日） ---------- */
+const FCG=[1,2,4,8,16,32];
+const fcAll=()=>((S.fc||{}).decks||[]);
+const fcDue=d=>d.cards.filter(c=>c.due<=TODAY);
+function renderFc(){const el=$('#fcard');if(!el)return;const ds=fcAll(),due=ds.reduce((a,d)=>a+fcDue(d).length,0),tot=ds.reduce((a,d)=>a+d.cards.length,0);
+  el.innerHTML=`<div class="rh"><h3>暗記カード</h3><span>${due}<small>枚 今日</small></span></div>
+   <p class="muted" style="font-size:14px;margin:4px 0 10px">${tot?`全${tot}枚。忘れかけたころに出るので、短い時間でも覚えやすくなります`:'単語や用語を自分で作って、忘れかけたころに出してくれます'}</p>
+   <div style="display:flex;gap:8px"><button type="button" class="pri" id="fcStart" style="flex:1"${due?'':' disabled'}>${due?`${due}枚をはじめる`:'今日の分はおわり'}</button><button type="button" class="ghost" id="fcOpen">カードを作る・管理</button></div>`}
+let FC={mode:'home',deck:'',q:[],i:0,flip:false,t0:0,ok:0,seen:0,retry:{}};
+const fcSave=()=>{save();renderFc()};
+function fcDraw(){const b=$('#fcbox'),ds=fcAll();
+  if(FC.mode==='home'){b.innerHTML=`<div class="fch"><h2>暗記カード</h2><button type="button" class="ghost" data-fc="close">閉じる</button></div>
+    ${ds.map(d=>`<div class="fcd"><div><b>${esc(d.name)}</b><small>${d.cards.length}枚 ・ 今日 ${fcDue(d).length}枚</small></div><div class="fcb"><button type="button" class="pri" data-fc="study:${d.id}"${fcDue(d).length?'':' disabled'}>はじめる</button><button type="button" class="ghost" data-fc="add:${d.id}">カード追加</button><button type="button" class="ghost" data-fc="del:${d.id}">消す</button></div></div>`).join('')||'<p class="muted">まだありません。下で最初のデッキを作りましょう（例：英単語 ターゲット1200）</p>'}
+    <div style="display:flex;gap:8px;margin-top:14px"><input id="fcName" placeholder="デッキの名前（例：古文単語）" maxlength="20" style="flex:1;margin:0"><button type="button" class="pri" data-fc="newdeck">作る</button></div>
+    <p class="note">カードの中身は、この端末の中だけに保存されます。市販の単語帳の中身をそのまま写すのは控え、自分の言葉でまとめましょう。</p>`}
+  else if(FC.mode==='add'){const d=ds.find(x=>x.id===FC.deck);b.innerHTML=`<div class="fch"><h2>${esc(d?d.name:'')}にカードを足す</h2><button type="button" class="ghost" data-fc="home">もどる</button></div>
+    <label class="f">1枚ずつ<input id="fcQ" placeholder="表（問題・単語）"><input id="fcA" placeholder="裏（答え・意味）"></label><button type="button" class="pri" data-fc="addone" style="width:100%;margin:8px 0">1枚追加</button>
+    <label class="f">まとめて追加（1行に1枚。表と裏を「,」「＝」かタブで区切る）<textarea id="fcBulk" rows="6" placeholder="abandon＝見捨てる\nsuppress,抑える"></textarea></label><button type="button" class="ghost" data-fc="addbulk" style="width:100%;margin-top:8px">まとめて追加する</button>
+    <p class="note">いまのカード：${d?d.cards.length:0}枚</p>`}
+  else if(FC.mode==='study'){const c=FC.q[FC.i];if(!c){const m=Math.max(1,Math.round((Date.now()-FC.t0)/60000));
+      b.innerHTML=`<div class="fch"><h2>おつかれさま！</h2></div><div class="fccard"><div>${FC.seen}枚やりました<small style="margin-top:10px">覚えた ${FC.ok}枚 ・ 約${m}分</small></div></div><button type="button" class="pri" data-fc="finish" style="width:100%;min-height:54px">勉強時間に${m}分を記録して閉じる</button>`;return}
+    b.innerHTML=`<div class="fch"><h2>${FC.i+1} / ${FC.q.length}</h2><button type="button" class="ghost" data-fc="home">やめる</button></div><div class="fcprog"><i style="width:${FC.i/FC.q.length*100}%"></i></div>
+    <div class="fccard" data-fc="flip"><div><small>${FC.flip?'答え':'タップで答えを見る'}</small>${esc(FC.flip?c.a:c.q)}</div></div>
+    ${FC.flip?`<div class="fcans"><button type="button" class="no" data-fc="g:0">わからない</button><button type="button" class="mid" data-fc="g:1">あやしい</button><button type="button" class="ok" data-fc="g:2">覚えた</button></div>`:`<button type="button" class="pri" data-fc="flip" style="width:100%;min-height:54px">答えを見る</button>`}`}}
+function fcStart(id){const sel=id?fcAll().filter(d=>d.id===id):fcAll();let q=[];sel.forEach(d=>q.push(...fcDue(d).map(c=>({...c,_d:d.id}))));
+  for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+  FC={mode:'study',deck:id,q:q.slice(0,30),i:0,flip:false,t0:Date.now(),ok:0,seen:0,retry:{}};$('#fcov').hidden=false;fcDraw()}
+function fcGrade(g){const c=FC.q[FC.i],d=fcAll().find(x=>x.id===c._d),r=d&&d.cards.find(x=>x.id===c.id);FC.seen++;
+  if(r){if(g===2){r.box=Math.min(FCG.length-1,(r.box||0)+1);FC.ok++}else if(g===1){r.box=r.box||0}else r.box=0;r.due=ymd(addD(parse(TODAY),FCG[r.box]));r.n=(r.n||0)+1}
+  if(g===0&&!FC.retry[c.id]){FC.retry[c.id]=1;FC.q.push(c)}FC.i++;FC.flip=false;fcSave();fcDraw()}
+document.addEventListener('click',e=>{
+  if(e.target.id==='fcOpen'){FC.mode='home';$('#fcov').hidden=false;fcDraw();return}
+  if(e.target.id==='fcStart'){fcStart('');return}
+  const t=e.target.closest('[data-fc]');if(!t)return;const [a,x]=t.dataset.fc.split(':');
+  if(a==='close'){$('#fcov').hidden=true;return}
+  if(a==='home'){FC.mode='home';fcDraw();return}
+  if(a==='newdeck'){const n=$('#fcName').value.trim();if(!n){toast('デッキの名前を入れてください');return}S.fc=S.fc||{decks:[]};S.fc.decks.push({id:'d'+Date.now().toString(36),name:n.slice(0,20),cards:[]});fcSave();fcDraw();return}
+  if(a==='del'){const d=fcAll().find(y=>y.id===x);if(d&&confirm(`「${d.name}」を消します（${d.cards.length}枚）。元に戻せません。`)){S.fc.decks=S.fc.decks.filter(y=>y.id!==x);fcSave();fcDraw()}return}
+  if(a==='add'){FC.mode='add';FC.deck=x;fcDraw();return}
+  if(a==='addone'||a==='addbulk'){const d=fcAll().find(y=>y.id===FC.deck);if(!d)return;let add=[];
+    if(a==='addone'){const q=$('#fcQ').value.trim(),an=$('#fcA').value.trim();if(!q||!an){toast('表と裏を入れてください');return}add=[[q,an]]}
+    else add=$('#fcBulk').value.split(/\n/).map(l=>l.split(/[,，＝=\t]/)).map(p=>[(p[0]||'').trim(),p.slice(1).join(' ').trim()]).filter(p=>p[0]&&p[1]);
+    if(!add.length){toast('追加できる行がありません');return}
+    add.forEach(([q,an])=>d.cards.push({id:'c'+Math.random().toString(36).slice(2,9),q:q.slice(0,200),a:an.slice(0,300),box:0,due:TODAY,n:0}));fcSave();FC.mode='add';fcDraw();toast(`${add.length}枚を追加しました`);return}
+  if(a==='study'){fcStart(x);return}
+  if(a==='flip'){FC.flip=!FC.flip;fcDraw();return}
+  if(a==='g'){fcGrade(+x);return}
+  if(a==='finish'){const m=Math.max(1,Math.round((Date.now()-FC.t0)/60000));$('#fcov').hidden=true;try{logAdd('other',m)}catch(err){}toast(`${m}分を勉強時間に記録しました`);return}});
+/* ---------- 勉強した日のヒートマップ（直近15週間） ---------- */
+function renderHeat(){const el=$('#heat');if(!el)return;const W15=15,end=parse(TODAY),dow=(end.getDay()+6)%7,start=addD(end,-(W15*7-1)-0);const cells=[];let days=0,best=0,run=0,tot=0;
+  const first=addD(end,-dow-(W15-1)*7);
+  for(let d=new Date(first);d<=end;d=addD(d,1)){const k=ymd(d),m=dayMin(k);const l=m<=0?0:m<30?1:m<90?2:m<180?3:4;if(m>0){days++;run++;best=Math.max(best,run);tot+=m}else run=0;cells.push(`<i class="${l?'l'+l:''}${k===TODAY?' t':''}" title="${k} ${m}分"></i>`)}
+  el.innerHTML=`<div class="rh"><h3>勉強した日</h3><span>${days}<small>日 / 15週</small></span></div><div class="hm">${cells.join('')}</div>
+   <div class="hml"><span>最長 ${best}日連続 ・ 合計 ${hm(tot)}</span><span>少 <i style="background:rgba(15,23,42,.07)"></i><i style="background:#cfd0f7"></i><i style="background:#9d99ef"></i><i style="background:#6d63e6"></i><i style="background:#4338ca"></i> 多</span></div>`}
 /* ---------- 復習ノート（1・3・7日後に出す） ---------- */
 const GAP=[1,3,7];
 const revDue=()=>(S.rev||[]).filter(r=>r.st<3&&ymd(addD(parse(r.date),GAP[r.st]))<=TODAY);
@@ -1758,7 +1830,8 @@ async function frWrite(){if(!db||!uid||!S.share||frWriting)return;const d=myFrie
 function frListen(){if(!db||frUnsub)return;try{frUnsub=db.collection('friends').onSnapshot(q=>{frDocs=q.docs.map(d=>({id:d.id,...d.data()}));renderFriends()},()=>{frUnsub=null})}catch(e){}}
 async function renderFriends(){
   const el=$('#friends');if(!el)return;
-  if(!db||!uid){el.innerHTML=`<div class="rh"><h3>仲間</h3></div><p class="muted" style="font-size:14px;margin:0">仲間との見せ合いは、今のウェブ版ではまだ使えません。</p>`;return}
+  if(!db||!uid){el.innerHTML='';el.style.display='none';return}
+  el.style.display='';
   const rows=frDocs.map(d=>({...d,t:d.date===TODAY?d.today||0:0})).sort((a,b)=>(b.week||0)-(a.week||0));
   let names={};try{names=U&&rows.length?await U.profiles(rows.map(r=>r.id)):{}}catch(e){}
   const cheers=rows.filter(r=>r.cheer&&r.cheer.date===TODAY&&(r.cheer.to||[]).includes(uid)).length;
@@ -2103,7 +2176,16 @@ function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=
   S.plan=null;Object.keys(CTP).forEach(s=>CTP[s].forEach(([k,l,d])=>{const on=ct.includes(s),p=((S.ct||{}).parts||{})[k];if(on||(p&&p.on))ctSet(k,s,l,d,on,6,1)}));
   S.custom=S.custom.filter(b=>{if(b.kind==='univ'){delete S.sel[b.id];return false}return true});
   niji.forEach(sj=>univAdd(U.name,sj,S.target>=4?8:6,nijiMin(sj,S.type)));
-}
+  obTrim(own)}
+/* 使える時間に収まらないときは、周回を減らし、優先度の低い本（レベルの高い本）から外す。暗記もの・自分で選んだ本は残す */
+let lastTrim={n:0,r:0};
+function obTrim(own){lastTrim={n:0,r:0};try{
+  const ratio=()=>{S.plan=autoPlan();const r=roadInfo(S.plan,expand());return r&&r.avail?r.need/r.avail:0},V=/単語|熟語|一問一答/;
+  const cand=()=>Object.keys(S.sel).filter(id=>{const b=bookById(id);return b&&S.sel[id].on&&!b.kind&&!isPast(b)&&!own.includes(id)});
+  let g=0;while(ratio()>.92&&g++<4){let ch=0;cand().forEach(id=>{const r=S.sel[id].r||bookById(id).rounds||1;if(r>1){S.sel[id].r=r-1;ch++;lastTrim.r++}});if(!ch)break}
+  g=0;while(ratio()>.92&&g++<80){const cs=cand().map(id=>bookById(id)).filter(b=>!V.test(b.cat));
+    const cnt={};cs.forEach(b=>cnt[b.s]=(cnt[b.s]||0)+1);const dr=cs.filter(b=>cnt[b.s]>1).sort((a,b)=>b.lv-a.lv)[0];if(!dr)break;S.sel[dr.id].on=false;lastTrim.n++}
+  }catch(e){console.error(e)}S.plan=null}
 function obSim(){const bak=JSON.stringify(S);let r=null;try{obApply();S.plan=autoPlan();r=roadInfo(S.plan,expand())}catch(e){console.error(e)}S=JSON.parse(bak);return r}
 /* 合格までの道のり（計画から段階を読み取る） */
 function roadInfo(P,X0){if(!P||!P.items)return null;const it=P.items.map(x=>({...x,b:bookById(x.id)})).filter(x=>x.b);
@@ -2175,7 +2257,7 @@ function renderOb(){
   if(st===8){const r=obSim(),dt=obTargetDates(),bak=JSON.stringify(S);let body='';try{obApply();S.plan=autoPlan();body=roadHTML(r,true)}catch(e){}S=JSON.parse(bak);
     h=`<h2>合格までの<span class="hl">逆算プラン</span></h2><p class="obhint">${esc(OB.U.name)}${OB.U.fac?' '+esc(OB.U.fac):''}（${esc(OB.U.grp)}）・${LVN[OB.target]}レベル・偏差値の平均 ${Math.round(OB.subj.reduce((a,s)=>a+(OB.dev[s]||50),0)/Math.max(1,OB.subj.length))}から</p>
     <label class="obfrom">本番の日（目安。わかれば直してください）<input type="date" id="obEnd" class="obdate" style="margin:0" value="${dt.end}" min="${TODAY}"></label>${body}
-    <p class="obhint">参考書は${r?r.books.length:0}冊。あとから「計画」タブで入れかえたり、分量・周回を変えたりできます</p><p class="obhint">偏差値ごとの始める本・周回・過去問の時期は、塾や予備校、合格体験記などで広く言われる進め方を参考に作った目安です。人によって合う進め方は違うので、あとから自由に変えてください。</p>${nx('この計画で始める',1)}`}
+    <p class="obhint">参考書は${r?r.books.length:0}冊。${lastTrim.n||lastTrim.r?`使える時間に収まるよう、${lastTrim.r?'周回数を減らし、':''}${lastTrim.n?`優先度の低い${lastTrim.n}冊を外しました。`:''}`:''}あとから「計画」タブで入れかえたり、分量・周回を変えたりできます</p><p class="obhint">偏差値ごとの始める本・周回・過去問の時期は、塾や予備校、合格体験記などで広く言われる進め方を参考に作った目安です。人によって合う進め方は違うので、あとから自由に変えてください。</p>${nx('この計画で始める',1)}`}
   if(st===9){const nm=OB.nick||'あなた',k=OB.k||0,its=[[`${OB.U?esc(OB.U.name):'志望校'}の科目を決める`,'個別試験と共通テストの科目から、やる教科を決めます'],['合格レベルまでのルートを決める',`今の実力から${LVN[OB.target]}レベルまで、順番に参考書を並べます`],['毎日の計画とカレンダーを作る',`ふだんの予定から出した1週間 約${(OB.dayH||[]).reduce((a,b)=>a+b,0)}時間に合わせ、過去問の時期も入れます`]];
     $('#obBody').innerHTML=`<div class="bld"><b class="bldp">${OB.pct||0}<i>%</i></b><p>${esc(nm)}さん専用の計画を作っています</p><div class="bldl">${its.map(([a,b],i)=>`<div class="${i<k?'ok':i===k?'run':''}"><span class="bldc">${i<k?'✓':''}</span><div><b>${i+1}. ${a}</b><small>${esc(b)}</small></div></div>`).join('')}</div></div>`;return}
   $('#obBody').innerHTML=`<div class="obdots">${dots}</div>`+h+(st&&!(OB.re&&st===2)?`<button type="button" class="fclose" data-obback>戻る</button>`:`<button type="button" class="fclose" data-ob="close">${OB.re?'やめる':'あとで'}</button>`);
