@@ -297,6 +297,16 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
   </div>
 </div>
+<div class="intro" id="intro" hidden role="dialog" aria-label="PlanPathの紹介">
+  <button type="button" class="introskip" id="introSkip">スキップ</button>
+  <div class="introtrk" id="introTrk">
+    <section><div class="ie">🔒</div><h2>時間計測で、<br>ズルできない</h2><p>始めたら、終わるまでほかの画面には移れません。ランダムな時間の確認タップで、ほんとうに机にいるかを確かめます。</p><ul><li>アプリを離れた時間は記録されない</li><li>勝手に増やせない、正直な勉強時間</li><li>写真や動画は送りません</li></ul></section>
+    <section><div class="ie">🎯</div><h2>志望校から、<br>合格まで逆算</h2><p>志望校と今の偏差値を入れるだけ。合格までに何をいつやるか、参考書・1日の勉強・過去問の時期まで自動で決まります。</p><ul><li>武田塾など広く言われる進め方を参考にしたルート</li><li>偏差値が高い人は基礎を飛ばして過去問へ</li><li>1日の予定とカレンダーまで作成</li></ul></section>
+    <section><div class="ie">📈</div><h2>模試で、<br>伸びが見える</h2><p>模試の偏差値を入れると、教科ごとに前回より上がったか下がったかが一目でわかります。</p><ul><li>時系列のグラフと前回比</li><li>結果から計画を自動で見直し</li><li>志望校の判定もいっしょに記録</li></ul></section>
+  </div>
+  <div class="obdots" id="introDots"><i class="on"></i><i></i><i></i></div>
+  <button type="button" class="pri obn" id="introNext">次へ</button>
+</div>
 <div class="ob" id="ob" hidden role="dialog" aria-label="はじめての設定">
   <div class="obin" id="obBody"></div>
 </div>
@@ -315,9 +325,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
   <button type="button" class="pri obn" id="blkOk" style="width:100%;margin-top:12px">設定した</button></div></div>
 <div class="focus" id="ses" hidden role="dialog" aria-label="勉強セッション"><div class="fin"><div class="orb big" aria-hidden="true"></div><div id="sesBody" style="position:relative"></div></div>
-  <div class="fcheck" id="sck" hidden role="alertdialog" aria-label="写真チェック"><div class="fcin"><div class="flabel">写真チェック</div><div class="cdn" id="sckCdw">残り <b id="sckCd">180</b>秒</div>
-    <p id="sckTxt">今開いているノートや参考書を撮ってください。AIが勉強中か確認します。</p><input type="file" id="sckFile" accept="image/*" capture="environment" hidden>
-    <button type="button" class="pri" id="sckShot">撮って送る</button><p class="fmsg ng" id="sckMsg"></p><button type="button" class="ghost" id="sckLater" hidden>あとで撮る</button></div></div></div>
+  <div class="fcheck" id="sck" hidden role="alertdialog" aria-label="確認タップ"><div class="fcin"><div class="flabel">確認タップ</div><div class="cdn" id="sckCdw">残り <b id="sckCd">60</b>秒</div>
+    <p id="sckTxt">いま勉強中ですか？</p><div class="sckn" id="sckNum">00</div><div class="sckopts" id="sckOpts"></div>
+    <input type="number" id="sckScore" inputmode="numeric" min="0" placeholder="得点（わかる範囲で）" hidden style="margin-top:10px"><p class="fmsg ng" id="sckMsg"></p><button type="button" class="ghost" id="sckLater" hidden>あとで</button></div></div></div>
 <button type="button" class="sespill" id="sesPill" hidden></button>
 <div class="achpop" id="achPop" hidden role="status"><small>実績解除</small><b></b><span>+50pt</span></div>
 <div class="sheet" id="pop" hidden role="dialog" aria-label="入力"><div class="shin" id="popBody"></div></div>
@@ -345,7 +355,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <div class="blkc"><ol>
   <li><b>集める情報</b>：志望校・教科・参考書・勉強時間・模試の結果など、あなたが入力した情報だけです。名前やメールアドレスの登録はいりません。</li>
   <li><b>保存場所</b>：入力した情報はお使いのブラウザの中（localStorage）に保存され、作者のサーバーには送られません。</li>
-  <li><b>写真</b>：カメラで撮った写真は、その場で判定や表示に使うだけで保存しません。</li>
+  <li><b>写真</b>：勉強時間の計測中の確認では、写真も動画も使いません（確認はこの端末の中だけで行います）。参考書の登録やChatGPTで聞くときに選んだ写真は、保存しません。</li>
   <li><b>ほかのサービス</b>：「ChatGPTで聞く」を押すと、あなたの計画や質問の文（写真を選んだ場合は写真も）がChatGPT（OpenAI）に渡ります。写真には顔・名前・学校名が写らないようにしてください。感想や価格アンケートの「送る」を押すと、書いた感想・選んだ価格・「ChatGPTで聞く」を使った回数だけが、作者のGoogleフォーム（回答は作者のGoogleスプレッドシートに溜まります）に送られます。名前・志望校・計画・写真は送りません。送るボタンを押さない限り、何も送られません。LINEで送る場合はLINEが開きます。それぞれのサービスの規約に従います。文字の表示にGoogle Fontsを使っています。</li>
   <li><b>解析・広告</b>：アクセス解析や広告のための追跡はしていません。「ChatGPTで聞く」を使った回数は、この端末の中で数えるだけで、どこにも送りません。</li>
   <li><b>将来のAI機能</b>：今後、PlanPathの中で答えるAIコーチ（有料予定）をつける場合は、事前にお知らせします。その場合、質問・計画・進み具合・写真は、AIを提供する米国の会社に送られます。名前・学校名・メールアドレスは送らず、写真は回答後にすぐ消します。生年月の確認と、18歳未満の方への保護者の同意の確認を行ったうえで、同意をいただいてから始めます。AIの答えは間違うことがあります。</li>
@@ -496,6 +506,13 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .cd b{display:none}
 .legend .ov{color:#e5484d}
 .cds{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin:2px 0 8px}.cds b{color:var(--ink)}
+.intro{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:56px 20px calc(24px + env(safe-area-inset-bottom))}
+.intro[hidden]{display:none}
+.introskip{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--sub);font-weight:700;min-height:40px;padding:0 12px}
+.introtrk{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px}.introtrk::-webkit-scrollbar{display:none}
+.introtrk section{flex:0 0 100%;scroll-snap-align:center;padding:0 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ie{font-size:72px;margin-bottom:12px}.introtrk h2{font-size:30px;line-height:1.3;margin-bottom:14px}.introtrk p{color:var(--sub);line-height:1.7;margin-bottom:14px}
+.introtrk ul{list-style:none;text-align:left;display:grid;gap:8px;padding:0;font-size:14px;font-weight:700}.introtrk li:before{content:'✓ ';color:var(--indigo)}
 .obq{font-size:17px;min-height:52px;border-radius:999px;padding-inline:18px;margin-bottom:6px}
 .obhits{text-align:left;margin-bottom:10px}
 .obb .rm{position:static;flex:none;margin-left:auto}
@@ -835,6 +852,8 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .blkcard{display:grid;gap:2px;width:100%;text-align:left;margin-top:12px;padding:12px 14px;border-radius:16px!important;background:#f1f0ff!important;border:1px dashed color-mix(in srgb,var(--indigo) 40%,#fff)!important}.blkcard b{color:var(--navy);font-size:14px}.blkcard small{color:var(--indigo);font-weight:800;font-size:12px}
 
 .plt{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.plt th{font-size:11px;color:var(--sub);padding:4px}.plt td{padding:7px 4px;border-top:1px solid var(--line);text-align:center}.plt td:first-child{text-align:left}.plusnote{margin:0 4px 8px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7}
+#sckOpts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}#sckOpts button{width:100%;min-width:0;padding:0}
+.sckn{font-size:56px;font-weight:900;text-align:center;letter-spacing:4px;margin:6px 0}.sckopts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sckopts button{min-height:60px;font-size:24px;font-weight:900}
 .mkbig{width:100%;min-height:56px;font-size:17px;font-weight:900;margin:6px 0 4px}
 .up,.dn,.eq{font-style:normal;font-size:11px;font-weight:900;margin-left:4px;padding:1px 6px;border-radius:999px}.up{background:#dcfce7;color:#15803d}.dn{background:#fee2e2;color:#b91c1c}.eq{background:#eef0f4;color:#5f6673}
 .mksum{margin:8px 0}.mkavg{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#f6f5fa;border-radius:16px;padding:10px 12px;margin-bottom:8px}.mkavg b{font-size:26px}.mkavg small{color:var(--sub);font-size:12px}
@@ -2087,8 +2106,15 @@ function renderOb(){
   if(st===2&&!OB.U){const q=$('#obUq');if(q&&OB.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function obBuild(){OB.pct=0;OB.k=0;const t0=Date.now(),T=2600;const tick=()=>{const r=Math.min(1,(Date.now()-t0)/T);OB.pct=Math.round(r*100);OB.k=Math.min(3,Math.floor(r*3.2));renderOb();if(r<1)setTimeout(tick,60);else setTimeout(obFinish,350)};tick()}
+function introShow(){const t=$('#introTrk'),d=document.querySelectorAll('#introDots i');$('#intro').hidden=false;t.scrollLeft=0;d.forEach((x,i)=>x.classList.toggle('on',i===0));$('#introNext').textContent='次へ'}
+function introEnd(){S.introSeen=true;save();$('#intro').hidden=true}
+(function(){const t=()=>$('#introTrk'),idx=()=>Math.round(t().scrollLeft/t().clientWidth);
+  const upd=()=>{const i=idx();document.querySelectorAll('#introDots i').forEach((x,k)=>x.classList.toggle('on',k===i));$('#introNext').textContent=i>=2?'はじめる':'次へ'};
+  document.addEventListener('scroll',e=>{if(e.target.id==='introTrk')upd()},true);
+  document.addEventListener('click',e=>{if(e.target.id==='introSkip'){introEnd();return}
+    if(e.target.id==='introNext'){const i=idx();if(i>=2){introEnd()}else{t().scrollTo({left:(i+1)*t().clientWidth,behavior:'smooth'});setTimeout(upd,350)}}})})();
 function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.dev=S.dev?{...S.dev}:{};OB.target=S.target||3;OB.end='';
-  OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb()}
+  OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb();if(!re&&!S.onboarded&&!S.introSeen)introShow()}
 function obFinish(){
   obApply();S.onboarded=true;S.done={};save();$('#ob').hidden=true;syncCtl();renderRoute();renderMe();renderPast();
   S.plan=autoPlan();S.done={};save();renderOut();go('today');toast('合格までの計画ができました')
@@ -2368,7 +2394,7 @@ document.addEventListener('click',e=>{
     if(sv==='__all')nijiSubj(S.type,S.subj).forEach(sj=>univAdd(n,sj,yr,nijiMin(sj)));else univAdd(n,sv,yr,Math.max(10,+$('#uvMin').value||nijiMin(sv)));save();syncCtl();renderRoute();renderOut();renderPast();toast('大学の過去問を入れました');return}
   const del=e.target.closest('[data-uvdel]');if(del){const id=del.dataset.uvdel;S.custom=S.custom.filter(b=>b.id!==id);delete S.sel[id];if(S.plan)S.plan.items=S.plan.items.filter(x=>x.id!==id);save();renderOut();renderPast()}});
 
-/* ---------- タスクのセッション（始める → 25分ごとにランダム写真チェック → 完了） ---------- */
+/* ---------- タスクのセッション（始める → 25分ごとにランダム確認タップ → 完了） ---------- */
 const BLOCK=1500;
 const SE={tid:'',total:0,left:0,end:0,run:false,iv:0,phase:'',next:Infinity,cdEnd:0,lost:0,lastOk:0,prev:null,checks:0,blk:0};
 const seEl=()=>SE.total-SE.left;
@@ -2386,10 +2412,13 @@ function seOpen(tid){const t=taskById(tid);if(!t)return;if(SE.run&&SE.tid!==tid)
   $('#ses').hidden=false;if(SE.phase==='final')seFinal();else seDraw()}
 let seSaved=0;
 const seLocked=()=>SE.phase==='run'||SE.phase==='paused'||SE.phase==='check';
-function seKeep(){try{if(!SE.tid||!seLocked()){localStorage.removeItem('pp.se');return}localStorage.setItem('pp.se',JSON.stringify({tid:SE.tid,total:SE.total,left:SE.left,end:SE.end,run:SE.run,phase:SE.phase,lost:SE.lost,lastOk:SE.lastOk,checks:SE.checks,doneBlk:SE.doneBlk,fin:SE.fin,next:SE.next===Infinity?null:SE.next,cdEnd:SE.cdEnd}))}catch(e){}}
+let seGone=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SE.run&&SE.phase==='run')seGone=Date.now()}else if(seGone){const g=(Date.now()-seGone)/1000;seGone=0;if(g>20&&SE.run&&SE.phase==='run'){SE.lost+=Math.min(g,SE.total-SE.left);S.away=(S.away||0)+1;seDraw();save();toast(`アプリを${Math.round(g/60)||1}分離れたので、その間は記録されません`)}}});
+function seKeep(){try{if(!SE.tid||!seLocked()){localStorage.removeItem('pp.se');return}localStorage.setItem('pp.se',JSON.stringify({tid:SE.tid,total:SE.total,left:SE.left,end:SE.end,run:SE.run,phase:SE.phase,lost:SE.lost,lastOk:SE.lastOk,checks:SE.checks,doneBlk:SE.doneBlk,fin:SE.fin,next:SE.next===Infinity?null:SE.next,cdEnd:SE.cdEnd,at:Date.now()}))}catch(e){}}
 function seRestore(){try{const v=JSON.parse(localStorage.getItem('pp.se')||'null');if(!v||!taskById(v.tid)){localStorage.removeItem('pp.se');return}
   Object.assign(SE,v,{next:v.next==null?Infinity:v.next,prev:null});
-  if(SE.phase==='run'&&SE.run){SE.iv=setInterval(seTick,500)}else if(SE.phase==='check'){SE.iv=setInterval(seTick,500);$('#sckTxt').textContent='今開いているノートや参考書を撮ってください。AIが勉強中か確認します。';$('#sckCdw').hidden=false;$('#sckLater').hidden=true;$('#sck').hidden=false;$('#sckMsg').textContent=''}
+  if(SE.phase==='run'&&SE.run&&v.at){const g=(Date.now()-v.at)/1000;if(g>20){SE.lost+=Math.min(g,SE.total-(v.left||0));toast(`アプリを閉じていた約${Math.round(g/60)||1}分は記録されません`)}}
+  if(SE.phase==='run'&&SE.run){SE.iv=setInterval(seTick,500)}else if(SE.phase==='check'){SE.iv=setInterval(seTick,500);seChal();$('#sckTxt').textContent='いま勉強中ですか？ 表示の数字と同じボタンを押してください。';$('#sckScore').hidden=true;$('#sckCdw').hidden=false;$('#sckLater').hidden=true;$('#sck').hidden=false;$('#sckMsg').textContent=''}
   $('#ses').hidden=false;seDraw()}catch(e){}}
 function seProg(){seKeep();if(!SE.tid||SE.phase==='set')return;const cred=Math.max(0,seEl()-SE.lost);S.tprog=S.tprog||{};S.tprog[SE.tid]={sec:Math.round(cred),target:SE.total,checks:SE.checks,cb:SE.doneBlk,fin:!!SE.fin};
   document.querySelectorAll(`[data-g="${CSS.escape(SE.tid)}"] i`).forEach(i=>i.style.width=Math.min(100,cred/SE.total*100)+'%');
@@ -2399,15 +2428,15 @@ function seDraw(){seProg();if(seLocked())$('#ses').hidden=false;const t=taskById
   let body='';
   if(SE.phase==='set')body=`<div class="sesh">何分やる？</div><div class="pq" style="justify-content:center">${[...new Set([t.min,25,50,90].filter(x=>x>=5))].map(m=>`<button type="button" data-sm="${m}" aria-pressed="${mm===m}">${hm(m)}${m===t.min?'（予定）':''}</button>`).join('')}</div>
     <div class="qin"><input type="number" id="sesMin" min="5" max="300" inputmode="numeric" value="${mm}"><button type="button" class="pri" id="sesGo">始める</button></div>
-    <p class="obhint">${isPast(t.b)?'途中のチェックなし。終わったら解答欄の写真で記録':'途中で1回以上、ランダムにノートの写真チェックがあります'}・始めると、終わるまでほかの画面には移れません</p><button type="button" class="blklink" data-blk>🔒 ほかのアプリをブロックする設定</button>`;
-  else if(SE.phase==='final')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh">最後に写真で記録</div><p class="muted">${isPast(t.b)?'答えを書いた解答欄を撮ってください':'今日やったノートや参考書を撮ってください'}</p><button type="button" class="pri obn" id="sesFinShot">📷 撮って送る</button>`;
-  else if(SE.phase==='done')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh ok">ゲージ満タン！</div><p class="muted">記録される時間 ${hm(Math.round(cred/60))}・写真合格 ${SE.checks}回</p><button type="button" class="pri obn" id="sesDone">✓ 完了する</button>`;
-  else body=`<div class="gg big"><i style="width:${Math.min(100,cred/SE.total*100)}%"></i></div><div class="sesh">${SE.phase==='paused'?'一時停止中':'集中しています'}</div><p class="muted">記録中 ${hm(Math.floor(cred/60))}${SE.checks?`・写真合格 ${SE.checks}回`:''}</p>
+    <p class="obhint">${isPast(t.b)?'途中のチェックなし。終わったら得点を入れて記録':'途中で1回以上、ランダムな時間に確認タップがあります（写真は使いません）'}・始めると、終わるまでほかの画面には移れません</p><button type="button" class="blklink" data-blk>🔒 ほかのアプリをブロックする設定</button>`;
+  else if(SE.phase==='final')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh">最後に確認して記録</div><p class="muted">${isPast(t.b)?'得点を入れて、確認タップで記録します':'確認タップで記録します'}</p><button type="button" class="pri obn" id="sesFinShot">✓ 確認して記録する</button>`;
+  else if(SE.phase==='done')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh ok">ゲージ満タン！</div><p class="muted">記録される時間 ${hm(Math.round(cred/60))}・確認成功 ${SE.checks}回</p><button type="button" class="pri obn" id="sesDone">✓ 完了する</button>`;
+  else body=`<div class="gg big"><i style="width:${Math.min(100,cred/SE.total*100)}%"></i></div><div class="sesh">${SE.phase==='paused'?'一時停止中':'集中しています'}</div><p class="muted">記録中 ${hm(Math.floor(cred/60))}${SE.checks?`・確認成功 ${SE.checks}回`:''}</p>
     <div class="facts"><button type="button" class="pri" id="sesPause">${SE.run?'一時停止':'再開'}</button><button type="button" class="ghost" id="sesStop">終了する</button></div><p class="obhint">計測中はほかの画面に移れません。やめるときは「終了する」を押してください（途中まで保存されます）</p>`;
   $('#sesBody').style.cssText=scv(t.b.s);$('#sesBody').innerHTML=`<div class="flabel"><span class="stag">${esc(t.b.s)}</span> ${esc(t.b.name)}</div><div class="muted" style="font-size:13px">${esc(rangeText(t.b,t.a,t.z))}</div>
     <div class="ftime">${fmtT(SE.phase==='set'?SE.total:Math.max(0,SE.left))}</div>${body}
     ${seLocked()?'':'<button type="button" class="fclose" id="sesClose">閉じる</button>'}`;
-  const pill=$('#sesPill');pill.hidden=!(SE.phase&&SE.phase!=='set'&&!seLocked()&&$('#ses').hidden);if(!pill.hidden)pill.textContent=`${SE.phase==='done'?'✓ 完了を押す':SE.phase==='final'?'📷 写真で記録':'⏱ '+fmtT(Math.max(0,SE.left))} ${t.b.name}`;
+  const pill=$('#sesPill');pill.hidden=!(SE.phase&&SE.phase!=='set'&&!seLocked()&&$('#ses').hidden);if(!pill.hidden)pill.textContent=`${SE.phase==='done'?'✓ 完了を押す':SE.phase==='final'?'✓ 確認して記録':'⏱ '+fmtT(Math.max(0,SE.left))} ${t.b.name}`;
 }
 function seStart(){SE.run=true;SE.phase='run';SE.end=Date.now()+SE.left*1000;if(SE.next===Infinity)seSched();clearInterval(SE.iv);SE.iv=setInterval(seTick,500);seDraw()}
 function sePause(){if(SE.run)SE.left=Math.max(0,(SE.end-Date.now())/1000);SE.run=false;clearInterval(SE.iv);SE.phase='paused';seDraw()}
@@ -2417,25 +2446,22 @@ function seTick(){
   if(SE.left<=0){SE.left=0;SE.run=false;clearInterval(SE.iv);if(!seFinOK(taskById(SE.tid),{checks:SE.checks,fin:SE.fin})){seFinal();save();renderOut();return}SE.phase='done';$('#sck').hidden=true;$('#ses').hidden=false;seDraw();save();renderOut();burst(innerWidth/2,innerHeight*.4,24);return}
   if(seEl()>=SE.next){seCheck();return}seDraw()}
 const seFinOK=(t,pr)=>!!pr&&(isPast(t&&t.b)?!!pr.fin:(pr.checks||0)>0||!!pr.fin); // 過去問は最後の解答欄写真、それ以外は最低1回の写真が必須
+let seAns=0;
+function seChal(){seAns=10+Math.floor(Math.random()*90);const o=new Set([seAns]);while(o.size<3)o.add(10+Math.floor(Math.random()*90));
+  $('#sckOpts').innerHTML=[...o].sort(()=>Math.random()-.5).map(n=>`<button type="button" class="pri" data-sck="${n}">${n}</button>`).join('');$('#sckNum').textContent=seAns}
 function seFinal(){SE.run=false;SE.phase='final';clearInterval(SE.iv);const P=isPast((taskById(SE.tid)||{}).b);
-  $('#sckTxt').textContent=P?'答えを書いた解答欄（マークシート・答案）を撮ってください。AIが解いたか確認して記録します。':'最後に今日やったノートや参考書を撮ってください。AIが確認して記録します。';
-  $('#sckCdw').hidden=true;$('#sckLater').hidden=false;$('#sckMsg').textContent='';$('#ses').hidden=false;$('#sck').hidden=false;seDraw()}
-function seCheck(){if(SE.run)SE.left=Math.max(0,(SE.end-Date.now())/1000);SE.run=false;SE.phase='check';SE.cdEnd=Date.now()+180000;
-  $('#sckTxt').textContent='今開いているノートや参考書を撮ってください。AIが勉強中か確認します。';$('#sckCdw').hidden=false;$('#sckLater').hidden=true;$('#ses').hidden=false;$('#sck').hidden=false;$('#sckMsg').textContent='';clearInterval(SE.iv);SE.iv=setInterval(seTick,500);seDraw()}
+  $('#sckTxt').textContent=P?'お疲れさまでした。得点を入れて、表示の数字と同じボタンを押すと記録されます。':'お疲れさまでした。表示の数字と同じボタンを押すと記録されます。';
+  $('#sckScore').hidden=!P;$('#sckScore').value='';$('#sckCdw').hidden=true;$('#sckLater').hidden=false;$('#sckMsg').textContent='';seChal();$('#ses').hidden=false;$('#sck').hidden=false;seDraw()}
+function seCheck(){if(SE.run)SE.left=Math.max(0,(SE.end-Date.now())/1000);SE.run=false;SE.phase='check';SE.cdEnd=Date.now()+60000;
+  $('#sckTxt').textContent='いま勉強中ですか？ 表示の数字と同じボタンを60秒以内に押してください。';$('#sckScore').hidden=true;$('#sckCdw').hidden=false;$('#sckLater').hidden=true;$('#ses').hidden=false;$('#sck').hidden=false;$('#sckMsg').textContent='';seChal();clearInterval(SE.iv);SE.iv=setInterval(seTick,500);seDraw()}
 function seCheckFail(){clearInterval(SE.iv);const e=seEl();SE.lost+=e-SE.lastOk;SE.lastOk=e;SE.doneBlk=Math.floor(e/BLOCK);$('#sck').hidden=true;SE.phase='paused';seSched(true);
-  toast('写真チェックに間に合わず、前回からの時間は記録されません');seDraw()}
-$('#sckFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  $('#sckMsg').textContent='AIが確認しています…';let ok=true,why='';const FIN=SE.phase==='final',PAST=isPast((taskById(SE.tid)||{}).b);
-  if(sample&&imgOK){try{const t=taskById(SE.tid);const j=await sample.json(FIN&&PAST?`受験生が「${t?t.b.name:''}」の過去問を解き終えた証明の写真です。
-解答用紙・マークシート・答案・ノートの解答欄に、答えが実際に書き込まれていれば合格。白紙、問題冊子だけ、スマホやパソコンの画面を撮った写真、真っ暗で分からない写真、勉強と関係ない物は不合格。
-JSONだけ: {"ok":true,"reason":"不合格の理由（合格なら空）"}`:`受験生が「${t?t.b.name:''}」を勉強中だと証明する写真です。${SE.prev?'1枚目は前回の写真、2枚目が今回の写真。2枚目が1枚目と全く同じ写真なら不合格。':''}
-ノート・教科書・参考書・問題集・プリント・単語帳など勉強道具が開いた状態で写っていれば合格。スマホやパソコンの画面を撮った写真、真っ暗で分からない写真、勉強と関係ない物は不合格。
-JSONだけ: {"ok":true,"reason":"不合格の理由（合格なら空）"}`,{images:SE.prev?[SE.prev,f]:[f],modelTier:'quick',cache:false});ok=!!(j&&j.ok);why=j&&j.reason||''}
-    catch(err){ok=false;why=ERRJ[err&&err.code]||'確認できませんでした'}}
-  if(!ok){$('#sckMsg').textContent=`もう一度：${why||'勉強道具が写っていません'}`;return}
-  if(FIN){SE.prev=f;SE.checks++;SE.fin=true;S.chk=(S.chk||0)+1;addPts(5);SE.phase='done';$('#sck').hidden=true;seDraw();save();renderOut();burst(innerWidth/2,innerHeight*.4,24);toast(sample&&imgOK?'写真OK！記録しました +5pt':'写真を受け付けました +5pt');achCheck();return}
-  SE.prev=f;SE.checks++;S.chk=(S.chk||0)+1;addPts(5);save();SE.lastOk=seEl();SE.doneBlk=Math.floor(seEl()/BLOCK);$('#sck').hidden=true;seSched(true);seStart();toast(sample&&imgOK?'写真OK！+5pt':'写真を受け付けました +5pt');achCheck()});
-$('#sckShot').addEventListener('click',()=>$('#sckFile').click());
+  toast('確認に間に合わず、前回からの時間は記録されません');seDraw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sck]');if(!b)return;
+  if(+b.dataset.sck!==seAns){$('#sckMsg').textContent='ちがいます。もう一度';seChal();return}
+  const FIN=SE.phase==='final',P=isPast((taskById(SE.tid)||{}).b);
+  if(FIN){if(P){const v=$('#sckScore').value;if(v===''){$('#sckMsg').textContent='得点を入れてください（わからなければ0）';return}S.pscore=S.pscore||{};S.pscore[SE.tid]=+v}
+    SE.checks++;SE.fin=true;S.chk=(S.chk||0)+1;addPts(5);SE.phase='done';$('#sck').hidden=true;seDraw();save();renderOut();burst(innerWidth/2,innerHeight*.4,24);toast('確認OK！記録しました +5pt');achCheck();return}
+  SE.checks++;S.chk=(S.chk||0)+1;addPts(5);save();SE.lastOk=seEl();SE.doneBlk=Math.floor(seEl()/BLOCK);$('#sck').hidden=true;seSched(true);seStart();toast('確認OK！+5pt');achCheck()});
 $('#sckLater').addEventListener('click',()=>{$('#sck').hidden=true;$('#ses').hidden=true;seDraw();renderOut()});
 function seFinish(tid){tid=tid||SE.tid;const t=taskById(tid),pr=(S.tprog||{})[tid];if(!t||!pr)return;if(!seFinOK(t,pr)){seOpen(tid);return}const m=Math.round(pr.sec/60);
   setTaskTime(tid,((S.tlog||{})[tid]||0)+m);S.done[tid]=true;delete S.tprog[tid];S.sesN=(S.sesN||0)+1;if(t.b.kind==='ct')S.ctN=(S.ctN||0)+1;addPts(m+10);
@@ -2474,8 +2500,8 @@ const ACH=[
  ['h50','50時間','累計50時間',()=>totalMin()>=3000],
  ['h100','100時間','累計100時間',()=>totalMin()>=6000],
  ['h300','300時間','累計300時間',()=>totalMin()>=18000],
- ['c10','抜き打ち合格10','写真チェック10回合格',()=>(S.chk||0)>=10],
- ['c50','監督いらず','写真チェック50回合格',()=>(S.chk||0)>=50],
+ ['c10','抜き打ち成功10','確認タップ10回成功',()=>(S.chk||0)>=10],
+ ['c50','監督いらず','確認タップ50回成功',()=>(S.chk||0)>=50],
  ['ct1','本番の空気','共通テスト過去問を1回完了',()=>(S.ctN||0)>=1],
  ['ct10','共テ慣れ','共通テスト過去問を10回完了',()=>(S.ctN||0)>=10],
  ['p1000','1000pt','1000ポイント',()=>(S.pts||0)>=1000],
