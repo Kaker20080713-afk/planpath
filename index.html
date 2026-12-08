@@ -299,6 +299,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
 </div>
 <div class="splash" id="splash" hidden><div class="sin"><div id="splashRoad"></div><div class="sname">Plan<em>Path</em></div><div class="stag">合格までの道を、一歩ずつ。</div></div></div>
+<div class="fcov" id="shov" hidden role="dialog" aria-label="シェア画像"><div class="fcbox" style="text-align:center"><div class="fch"><h2>シェア画像</h2><button type="button" class="ghost" id="shX">閉じる</button></div><img id="shPic" alt="今週の記録" style="width:100%;border-radius:20px;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)"><p class="note">画像を長押しして保存するか、下のボタンで共有できます。入っているのは、志望校名・残り日数・勉強時間だけです（名前は入っていません）。載せたくないときは共有しないでください。</p><button type="button" class="pri" id="shGo" style="width:100%;min-height:54px">共有する</button></div></div>
 <div class="fcov" id="fcov" hidden role="dialog" aria-label="暗記カード"><div class="fcbox" id="fcbox"></div></div>
 <div class="launch" id="launch" hidden role="dialog" aria-label="計画ができました"><div class="lrays"></div><div class="lparts" id="lparts"></div><div class="lroad" id="lRoad"></div>
   <div class="lin"><div class="ldays">合格まで あと<b id="lDays"></b>日</div><h1 id="lBig"></h1><p id="lLine"></p><button type="button" class="pri obn" id="lGo">さあ、はじめる</button></div></div>
@@ -1781,12 +1782,38 @@ document.addEventListener('click',e=>{
   if(a==='flip'){FC.flip=!FC.flip;fcDraw();return}
   if(a==='g'){fcGrade(+x);return}
   if(a==='finish'){const m=Math.max(1,Math.round((Date.now()-FC.t0)/60000));$('#fcov').hidden=true;try{logAdd('other',m)}catch(err){}toast(`${m}分を勉強時間に記録しました`);return}});
+
+/* ---------- 今週の記録をシェア用の画像に（端末の中で作るだけ。送信はしない） ---------- */
+function shareCanvas(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#5148d9');g.addColorStop(1,'#1b1649');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  let wk=0;const hist=[];for(let i=6;i>=0;i--){const m=dayMin(ymd(addD(parse(TODAY),-i)));wk+=m;hist.push(m)}
+  let st=0;for(let i=0;i<400;i++){const m=dayMin(ymd(addD(parse(TODAY),-i)));if(m>0)st++;else if(i>0)break;else continue}
+  const days=Math.max(0,Math.round((parse(S.end)-parse(TODAY))/864e5)),sc=(S.school||(S.univ&&S.univ.name)||'').slice(0,16);
+  x.textAlign='center';x.fillStyle='#fff';x.font='800 54px sans-serif';x.fillText('PlanPath',540,120);
+  x.fillStyle='#c9c3ff';x.font='700 38px sans-serif';x.fillText(sc?`${sc}合格まで あと ${days}日`:`本番まで あと ${days}日`,540,200);
+  x.fillStyle='#ffe9a8';x.font='700 40px sans-serif';x.fillText('今週の勉強時間',540,360);
+  x.fillStyle='#fff';x.font='900 190px sans-serif';x.fillText(`${Math.floor(wk/60)}時間${wk%60}分`.replace(/^0時間/,''),540,560);
+  x.fillStyle='#c9c3ff';x.font='700 38px sans-serif';x.fillText(`連続 ${st}日`,540,640);
+  const mx=Math.max(60,...hist),bw=96,gap=24,x0=(1080-(bw*7+gap*6))/2;
+  hist.forEach((m,i)=>{const h=Math.max(8,m/mx*320),bx=x0+i*(bw+gap);x.fillStyle=m?'#ffd166':'rgba(255,255,255,.18)';x.beginPath();x.roundRect?x.roundRect(bx,860-h,bw,h,14):x.rect(bx,860-h,bw,h);x.fill();
+    x.fillStyle='#c9c3ff';x.font='700 30px sans-serif';x.fillText(W[parse(ymd(addD(parse(TODAY),i-6))).getDay()],bx+bw/2,910)});
+  // 道と大学
+  x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=40;x.lineCap='round';x.beginPath();x.moveTo(200,1230);x.bezierCurveTo(420,1230,300,1120,520,1100);x.bezierCurveTo(700,1085,640,1010,840,1000);x.stroke();
+  x.strokeStyle='#fff';x.lineWidth=4;x.setLineDash([14,18]);x.stroke();x.setLineDash([]);
+  x.fillStyle='#fff';x.beginPath();x.moveTo(790,985);x.lineTo(900,985);x.lineTo(900,970);x.lineTo(845,925);x.lineTo(790,970);x.fill();x.fillRect(796,990,8,40);x.fillRect(820,990,8,40);x.fillRect(844,990,8,40);x.fillRect(868,990,8,40);x.fillRect(790,1034,116,12);
+  x.fillStyle='#c9c3ff';x.font='700 32px sans-serif';x.fillText('合格までの道を、一歩ずつ。',540,1310);
+  return c}
+let shBlob=null;
+document.addEventListener('click',async e=>{
+  if(e.target.id==='shImg'){const c=shareCanvas();$('#shPic').src=c.toDataURL('image/png');c.toBlob(b=>{shBlob=b},'image/png');$('#shov').hidden=false;return}
+  if(e.target.id==='shX'){$('#shov').hidden=true;return}
+  if(e.target.id==='shGo'){try{if(shBlob){const f=new File([shBlob],'planpath.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'PlanPathで勉強中'});return}}toast('画像を長押しして保存してください')}catch(err){}}});
 /* ---------- 勉強した日のヒートマップ（直近15週間） ---------- */
 function renderHeat(){const el=$('#heat');if(!el)return;const W15=15,end=parse(TODAY),dow=(end.getDay()+6)%7,start=addD(end,-(W15*7-1)-0);const cells=[];let days=0,best=0,run=0,tot=0;
   const first=addD(end,-dow-(W15-1)*7);
   for(let d=new Date(first);d<=end;d=addD(d,1)){const k=ymd(d),m=dayMin(k);const l=m<=0?0:m<30?1:m<90?2:m<180?3:4;if(m>0){days++;run++;best=Math.max(best,run);tot+=m}else run=0;cells.push(`<i class="${l?'l'+l:''}${k===TODAY?' t':''}" title="${k} ${m}分"></i>`)}
   el.innerHTML=`<div class="rh"><h3>勉強した日</h3><span>${days}<small>日 / 15週</small></span></div><div class="hm">${cells.join('')}</div>
-   <div class="hml"><span>最長 ${best}日連続 ・ 合計 ${hm(tot)}</span><span>少 <i style="background:rgba(15,23,42,.07)"></i><i style="background:#cfd0f7"></i><i style="background:#9d99ef"></i><i style="background:#6d63e6"></i><i style="background:#4338ca"></i> 多</span></div>`}
+   <button type="button" class="ghost" id="shImg" style="width:100%;margin-top:12px">📤 今週の記録を画像にしてシェア</button><div class="hml" style="margin-top:10px"><span>最長 ${best}日連続 ・ 合計 ${hm(tot)}</span><span>少 <i style="background:rgba(15,23,42,.07)"></i><i style="background:#cfd0f7"></i><i style="background:#9d99ef"></i><i style="background:#6d63e6"></i><i style="background:#4338ca"></i> 多</span></div>`}
 /* ---------- 復習ノート（1・3・7日後に出す） ---------- */
 const GAP=[1,3,7];
 const revDue=()=>(S.rev||[]).filter(r=>r.st<3&&ymd(addD(parse(r.date),GAP[r.st]))<=TODAY);
