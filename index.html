@@ -93,6 +93,23 @@ button:disabled{opacity:.5;cursor:wait}
     </div>
     <label class="f" style="margin-top:12px">AIへのメモ<textarea id="memo" rows="2" placeholder="火木は部活"></textarea></label>
   </div>
+  <div class="panel plusp" id="plusP" style="margin-top:18px">
+    <h2>PlanPath＋（準備中）</h2>
+    <p class="note" style="margin-top:0"><b>いまは全部の機能が無料です。お金はかかりません。</b>将来、次の機能を有料の「PlanPath＋」として用意する予定です。</p>
+    <table class="plt"><thead><tr><th></th><th>無料（いま）</th><th>PlanPath＋（予定）</th></tr></thead><tbody>
+      <tr><td>志望校からの逆算計画</td><td>✓</td><td>✓</td></tr>
+      <tr><td>今日のタスク・記録・模試</td><td>✓</td><td>✓</td></tr>
+      <tr><td>ChatGPTで聞く</td><td>✓</td><td>✓</td></tr>
+      <tr><td>PlanPathの中で答えるAIコーチ</td><td>—</td><td>✓</td></tr>
+      <tr><td>計画をAIが組み直す・週の振り返り</td><td>—</td><td>✓</td></tr>
+      <tr><td>模試の結果から計画を自動で組み直す</td><td>—</td><td>✓</td></tr>
+    </tbody></table>
+    <p class="note">値段の案：月980円・年7,800円、最初の7日間は無料。まだ決まっておらず、変わることがあります。</p>
+    <button type="button" class="pri" id="plusWant" style="width:100%;min-height:52px"></button>
+    <label class="f" style="margin-top:10px">AIが計画を直してくれるなら、月いくらまで払う？<select id="plusPay"><option value="">選ばない</option><option>払わない</option><option>〜300円</option><option>〜500円</option><option>〜800円</option><option>〜1000円</option><option>1000円以上</option></select></label>
+    <p class="note" id="plusUse"></p>
+    <button type="button" id="plusSend" style="width:100%">この答えを作者にLINEで送る</button>
+  </div>
   <div class="panel" style="margin-top:18px">
     <h2>ご意見</h2>
     <textarea id="fbText" rows="3" placeholder="使いにくい所・欲しい機能"></textarea>
@@ -216,6 +233,7 @@ button:disabled{opacity:.5;cursor:wait}
   <div class="chead"><h2>AIコーチ</h2><button type="button" id="cClear" class="ghost">会話をリセット</button></div>
   <div id="chat" class="chat"></div>
   <div class="sugg" id="sugg"><button type="button" data-q="今日は何をやればいい？優先順位も教えて">今日なにやる？</button><button type="button" data-q="計画より遅れています。どう取り戻せばいい？">遅れを取り戻すには</button><button type="button" data-q="今週の確認テストに向けて、何を重点的に復習すればいい？">テスト対策</button><button type="button" data-photo>問題を撮って解説</button></div>
+  <p class="plusnote"><button type="button" class="lnk" data-plus>✨ PlanPathの中で答えるAI（＋）は準備中です</button><br>写真は、顔・名前・学校名が写らないように撮ってください</p>
   <form class="composer" id="cForm">
     <label class="cam" title="写真を撮る・選ぶ"><input type="file" id="cFile" accept="image/*" capture="environment" hidden><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 17a4 4 0 100-8 4 4 0 000 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></label>
     <div class="cin"><img id="cPrev" alt="" hidden><textarea id="cText" rows="1" placeholder="コーチに質問する"></textarea></div>
@@ -314,7 +332,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 <div class="blkov" id="legal" hidden role="dialog" aria-label="利用規約・プライバシーポリシー"><div class="blkin"><button type="button" class="rm blkx" id="legalX" aria-label="閉じる">×</button>
   <div data-lg="terms"><h2>利用規約</h2>
   <div class="blkc"><ol>
-  <li>PlanPath（以下「本サービス」）は、受験勉強の計画づくりと記録を手伝う無料のウェブアプリです。</li>
+  <li>PlanPath（以下「本サービス」）は、受験勉強の計画づくりと記録を手伝うウェブアプリです。いまは全機能を無料で提供しています。将来、一部の機能を有料の「PlanPath＋」として提供することがあります。有料にする場合は、お金がかかる前に内容と値段をアプリ内でお知らせし、同意がないまま請求することはしません。18歳未満の方は、有料プランの利用に保護者の同意が必要です。</li>
   <li>本サービスが出す計画・目安の時間・参考書の分量は、おおよその目安です。合格や成績の向上を約束するものではありません。</li>
   <li>参考書の名前・分量は公開されている情報をもとにした目安で、版によって違うことがあります。表紙の画像は使わず、教科の色で作った表紙風の絵を表示しています。</li>
   <li>入力したデータはお使いの端末の中に保存されます。端末の故障やブラウザのデータ削除で消えることがあるので、大事な記録は「ファイルに書き出す」で保存してください。</li>
@@ -322,17 +340,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <li>本サービスは予告なく内容を変えたり、止めたりすることがあります。</li>
   <li>本サービスを使ったことで起きた損害について、作者は責任を負いません（法律で認められない場合を除きます）。</li>
   <li>この規約は必要に応じて変更します。変更後に本サービスを使った場合は、変更に同意したものとします。</li>
-  </ol><p class="note">2026年12月8日 制定</p></div></div>
+  </ol><p class="note">2026年12月8日 制定・同日改定</p></div></div>
   <div data-lg="privacy"><h2>プライバシーポリシー</h2>
   <div class="blkc"><ol>
   <li><b>集める情報</b>：志望校・教科・参考書・勉強時間・模試の結果など、あなたが入力した情報だけです。名前やメールアドレスの登録はいりません。</li>
   <li><b>保存場所</b>：入力した情報はお使いのブラウザの中（localStorage）に保存され、作者のサーバーには送られません。</li>
   <li><b>写真</b>：カメラで撮った写真は、その場で判定や表示に使うだけで保存しません。</li>
-  <li><b>ほかのサービス</b>：「ChatGPTで聞く」「ChatGPTで計画を作ってもらう」を押すと、あなたの計画や質問の文がChatGPT（OpenAI）に渡ります。「LINEで送る」を押すとLINEが開きます。それぞれのサービスの規約に従います。文字の表示にGoogle Fontsを使っています。</li>
-  <li><b>解析・広告</b>：アクセス解析や広告のための追跡はしていません。</li>
+  <li><b>ほかのサービス</b>：「ChatGPTで聞く」を押すと、あなたの計画や質問の文（写真を選んだ場合は写真も）がChatGPT（OpenAI）に渡ります。写真には顔・名前・学校名が写らないようにしてください。「LINEで送る」を押すとLINEが開きます。それぞれのサービスの規約に従います。文字の表示にGoogle Fontsを使っています。</li>
+  <li><b>解析・広告</b>：アクセス解析や広告のための追跡はしていません。「ChatGPTで聞く」を使った回数は、この端末の中で数えるだけで、どこにも送りません。</li>
+  <li><b>将来のAI機能</b>：今後、PlanPathの中で答えるAIコーチ（有料予定）をつける場合は、事前にお知らせします。その場合、質問・計画・進み具合・写真は、AIを提供する米国の会社に送られます。名前・学校名・メールアドレスは送らず、写真は回答後にすぐ消します。生年月の確認と、18歳未満の方への保護者の同意の確認を行ったうえで、同意をいただいてから始めます。AIの答えは間違うことがあります。</li>
   <li><b>消し方</b>：ブラウザの「サイトデータを削除」で、すべての記録が消えます。</li>
   <li><b>お問い合わせ</b>：作者にLINEなどで直接ご連絡ください。</li>
-  </ol><p class="note">2026年12月8日 制定</p></div></div>
+  </ol><p class="note">2026年12月8日 制定・同日改定</p></div></div>
   <button type="button" class="pri obn" id="legalOk" style="width:100%;margin-top:12px">閉じる</button></div></div>
 <div id="toast" role="status"></div>
 <style>
@@ -815,6 +834,11 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .blklink{display:block;margin:10px auto 0;background:none!important;border:0;color:var(--indigo);font-weight:800;font-size:13.5px;min-height:36px}
 .blkcard{display:grid;gap:2px;width:100%;text-align:left;margin-top:12px;padding:12px 14px;border-radius:16px!important;background:#f1f0ff!important;border:1px dashed color-mix(in srgb,var(--indigo) 40%,#fff)!important}.blkcard b{color:var(--navy);font-size:14px}.blkcard small{color:var(--indigo);font-weight:800;font-size:12px}
 
+.plt{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.plt th{font-size:11px;color:var(--sub);padding:4px}.plt td{padding:7px 4px;border-top:1px solid var(--line);text-align:center}.plt td:first-child{text-align:left}.plusnote{margin:0 4px 8px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7}
+.mkbig{width:100%;min-height:56px;font-size:17px;font-weight:900;margin:6px 0 4px}
+.up,.dn,.eq{font-style:normal;font-size:11px;font-weight:900;margin-left:4px;padding:1px 6px;border-radius:999px}.up{background:#dcfce7;color:#15803d}.dn{background:#fee2e2;color:#b91c1c}.eq{background:#eef0f4;color:#5f6673}
+.mksum{margin:8px 0}.mkavg{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#f6f5fa;border-radius:16px;padding:10px 12px;margin-bottom:8px}.mkavg b{font-size:26px}.mkavg small{color:var(--sub);font-size:12px}
+.mkt{width:100%;border-collapse:collapse;font-size:13px}.mkt th{font-size:11px;color:var(--sub);text-align:center;padding:2px}.mkt td{text-align:center;padding:6px 2px;border-top:1px solid var(--line)}.mkt td:first-child{text-align:left}
 .mkc{width:100%;display:block;margin:6px 0 2px}
 .mkr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.mkr>div:first-child{min-width:90px}.mkr small{display:block;color:var(--sub);font-size:11px}
 .mkv{display:flex;flex-wrap:wrap;gap:4px;flex:1}.mkv span{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--sc) 12%,#fff);color:color-mix(in srgb,var(--sc) 72%,#000)}
@@ -2125,10 +2149,20 @@ document.addEventListener('keydown',e=>{if(e.target.id==='obNick'&&e.key==='Ente
 document.addEventListener('click',e=>{if(e.target.closest('[data-blk]')){$('#blk').hidden=false;return}
   if(e.target.id==='blkX'||e.target.id==='blkOk'){$('#blk').hidden=true;if(e.target.id==='blkOk'){S.blkSet=true;save();toast('これで誘惑をブロックできます')}return}
   const o=e.target.closest('[data-os]');if(o){document.querySelectorAll('[data-os]').forEach(b=>b.setAttribute('aria-pressed',b===o));document.querySelectorAll('[data-osv]').forEach(v=>v.hidden=v.dataset.osv!==o.dataset.os)}});
+/* ---------- PlanPath＋（準備中）・AIボタンの利用回数（端末の中だけ） ---------- */
+function aiUseAdd(){S.aiUse=(S.aiUse||[]).concat(TODAY).slice(-300);save();plusDraw()}
+const aiWeek=()=>{const t=parse(TODAY);return (S.aiUse||[]).filter(d=>{const k=(t-parse(d))/864e5;return k>=0&&k<7}).length};
+const plusMsg=()=>`【PlanPath＋について】\nAIボタンを使った回数：この1週間で${aiWeek()}回\nPlanPathのAIを待ちたい：${S.plusWait?'はい':'いいえ'}\nAIが計画を直してくれるなら月：${S.plusPay||'未回答'}`;
+function plusDraw(){const b=$('#plusWant');if(!b)return;b.textContent=S.plusWait?'✓ PlanPathのAIを待っています（押すと取り消し）':'🔔 PlanPathの中で答えるAIが使えるようになったら使いたい';$('#plusPay').value=S.plusPay||'';$('#plusUse').textContent=`この1週間にChatGPTで聞くを使った回数：${aiWeek()}回（この端末に数えているだけで、どこにも送りません）`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-plus]')){go('goal');setTimeout(()=>{const p=$('#plusP');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},120);return}
+  if(e.target.id==='plusWant'){S.plusWait=!S.plusWait;save();plusDraw();toast(S.plusWait?'ありがとうございます。使えるようになったら案内できるよう、記録しました':'取り消しました');return}
+  if(e.target.id==='plusSend'){const m=plusMsg();copyQuiet(m);window.open('https://line.me/R/share?text='+encodeURIComponent(m),'_blank','noopener');toast('LINEが開きます。作者を選んで送ってください（文はコピー済み）')}});
+document.addEventListener('change',e=>{if(e.target.id==='plusPay'){S.plusPay=e.target.value;save()}});
+plusDraw();
 /* ---------- ご意見ボックス ---------- */
 async function sendFb(){
   const t=$('#fbText').value.trim(),pay=$('#fbPay').value;if(!t&&!pay){toast('ひとこと書いてください');return}
-  if(!db||!uid){const msg=`【PlanPathの感想】\n${t}${pay?`\n有料なら：${pay}`:''}`;copyQuiet(msg);window.open('https://line.me/R/share?text='+encodeURIComponent(msg),'_blank','noopener');toast('LINEが開きます。作者を選んで送ってください（文はコピー済み）');$('#fbText').value='';$('#fbPay').value='';return}
+  if(!db||!uid){const msg=`【PlanPathの感想】\n${t}${pay?`\n有料なら：${pay}`:''}\nAIボタン：この1週間で${aiWeek()}回`;copyQuiet(msg);window.open('https://line.me/R/share?text='+encodeURIComponent(msg),'_blank','noopener');toast('LINEが開きます。作者を選んで送ってください（文はコピー済み）');$('#fbText').value='';$('#fbPay').value='';return}
   $('#fbSend').disabled=true;
   try{const ref=db.doc(`feedback/${uid}`);const s=await ref.get();const old=s.exists?(s.data().items||[]):[];
     await ref.set({items:old.concat({t:t.slice(0,1000),pay,at:Date.now(),subj:S.subj,level:S.target}).slice(-20),at:Date.now()});
@@ -2522,7 +2556,7 @@ async function ask(text){
 }
 const scrollChat=()=>{const c=$('#cForm');if(c&&document.body.dataset.v==='coach')c.scrollIntoView({block:'end'})};
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();if(!sample){toast('右の「ChatGPTで聞く」を押してください');return}ask($('#cText').value)});
-$('#gptAsk').addEventListener('click',e=>{const q=$('#cText').value.trim()||'今日は何をやればいい？優先順位も教えて';
+$('#gptAsk').addEventListener('click',e=>{aiUseAdd();const q=$('#cText').value.trim()||'今日は何をやればいい？優先順位も教えて';
   const p=coachCtx()+'\n\n---\n本人の質問: '+q,u=gptUrl(p);e.currentTarget.href=u.length>14000?'https://chatgpt.com/':u;copyQuiet(p);if(u.length>14000)toast('質問をコピーしました。ChatGPTに貼り付けて送信してください')});
 $('#cText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask($('#cText').value)}});
 $('#cText').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'});
@@ -2543,7 +2577,7 @@ async function toPng(f){const url=URL.createObjectURL(f);try{const im=await new 
   const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   return await new Promise(r=>c.toBlob(r,'image/png'))}finally{URL.revokeObjectURL(url)}}
 const gptPhotoQ=()=>{const q=$('#cText').value.trim();return `この問題を高校生にわかるように解説してください。何の教科のどんな問題かを一言で示し、考え方→途中式や根拠→答え→似た問題で気をつける点、の順でお願いします。${q?'\n質問：'+q:''}`};
-function gptPhoto(f){gpImg={f,url:URL.createObjectURL(f),png:toPng(f)};const canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([f],'mondai.jpg',{type:f.type||'image/jpeg'})]}));
+function gptPhoto(f){aiUseAdd();gpImg={f,url:URL.createObjectURL(f),png:toPng(f)};const canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([f],'mondai.jpg',{type:f.type||'image/jpeg'})]}));
   $('#popBody').innerHTML=`<h3>写真の問題をChatGPTで解く</h3><img src="${gpImg.url}" alt="撮った問題" style="display:block;max-width:100%;max-height:240px;border-radius:14px;margin:10px auto">
     ${canShare?`<button type="button" class="pri" id="gpShare" style="width:100%">ChatGPTアプリに送る</button><p class="note">共有メニューで「ChatGPT」を選ぶと、写真と質問がそのまま入ります</p>`:''}
     <button type="button" class="${canShare?'ghost':'pri'}" id="gpCopy" style="width:100%;margin-top:10px">写真をコピーしてChatGPTを開く</button>
@@ -2592,11 +2626,17 @@ function reviseByMock(){const m=latestMock();if(!m)return;const before={...(S.de
   save();syncCtl();renderRoute();renderOut();renderPast();renderMock();
   return lines}
 function renderMock(){const el=$('#mock');if(!el)return;const L=(S.mock||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)),subs=[...new Set(L.flatMap(m=>Object.keys(m.dev)))];
-  let chart='';if(L.length){const W2=320,H2=150,lo=Math.min(35,...L.flatMap(m=>Object.values(m.dev)))-2,hi=Math.max(75,...L.flatMap(m=>Object.values(m.dev)))+2,x=i=>L.length===1?W2/2:16+i*(W2-32)/(L.length-1),y=v=>10+(hi-v)/(hi-lo)*(H2-30);
-    chart=`<svg viewBox="0 0 ${W2} ${H2}" class="mkc" aria-label="偏差値の推移">${[40,50,60,70].filter(v=>v>lo&&v<hi).map(v=>`<line x1="0" x2="${W2}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(31,29,71,.08)"/><text x="2" y="${y(v)-2}" font-size="9" fill="#9a99b0">${v}</text>`).join('')}
+  let chart='';if(L.length){const W2=320,H2=150,vs=L.flatMap(m=>Object.values(m.dev)),mid=(Math.min(...vs)+Math.max(...vs))/2,half=Math.max(8,(Math.max(...vs)-Math.min(...vs))/2+3),lo=mid-half,hi=mid+half,x=i=>L.length===1?W2/2:16+i*(W2-32)/(L.length-1),y=v=>10+(hi-v)/(hi-lo)*(H2-30);
+    chart=`<svg viewBox="0 0 ${W2} ${H2}" class="mkc" aria-label="偏差値の推移">${[30,35,40,45,50,55,60,65,70,75].filter(v=>v>lo+1&&v<hi-1).map(v=>`<line x1="0" x2="${W2}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(31,29,71,.08)"/><text x="2" y="${y(v)-2}" font-size="9" fill="#9a99b0">${v}</text>`).join('')}
       ${subs.map(sb=>{const pts=L.map((m,i)=>m.dev[sb]!=null?[x(i),y(m.dev[sb])]:null).filter(Boolean);return `<polyline fill="none" stroke="${scol(sb)}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${scol(sb)}" stroke="#fff" stroke-width="1.5"/>`).join('')}).join('')}
       ${L.map((m,i)=>`<text x="${x(i)}" y="${H2-4}" font-size="9" text-anchor="middle" fill="#6b6a85">${fmtD(m.date)}</text>`).join('')}</svg>
       <div class="legend">${subs.map(sb=>`<span><i class="lg" style="background:${scol(sb)}"></i>${esc(sb)}</span>`).join('')}</div>`}
+  const lastV={},DF={};L.forEach(m=>{Object.entries(m.dev).forEach(([sb,v])=>{if(lastV[sb]!=null)DF[m.id+'|'+sb]=v-lastV[sb];lastV[sb]=v})});
+  const dch=d=>d==null?'':d>.04?`<i class="up">▲${d.toFixed(1)}</i>`:d<-.04?`<i class="dn">▼${(-d).toFixed(1)}</i>`:'<i class="eq">±0</i>';
+  const avg=m=>{const v=Object.values(m.dev);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  let sum='';if(L.length>=2){const a=L[L.length-2],b=L[L.length-1],aa=avg(a),bb=avg(b);
+    const rows=subs.map(sb=>{const ms=L.filter(m=>m.dev[sb]!=null);if(ms.length<2)return null;const n=ms[ms.length-1].dev[sb],o=ms[ms.length-2].dev[sb],f=ms[0].dev[sb];return `<tr style="${scv(sb)}"><td><span class="stag">${esc(sb)}</span></td><td>${o}</td><td><b>${n}</b></td><td>${dch(n-o)}</td><td>${dch(n-f)}</td></tr>`}).filter(Boolean).join('');
+    sum=`<div class="mksum"><div class="mkavg"><small>平均偏差値</small><b>${bb==null?'—':bb.toFixed(1)}</b>${aa!=null&&bb!=null?dch(bb-aa):''}<small>${esc(a.name)} → ${esc(b.name)}</small></div>${rows?`<table class="mkt"><thead><tr><th>教科</th><th>前回</th><th>今回</th><th>前回比</th><th>最初から</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`}
   // 最新の模試 → 偏差値・計画の見直し
   const lm=latestMock();let rev='';
   if(lm){const ch=S.subj.filter(s=>lm.dev[s]!=null).map(s=>({s,o:devOf(s),n:lm.dev[s]})),diff=ch.filter(c=>Math.abs(c.n-c.o)>=.5),done=S.devFrom===lm.id;
@@ -2605,13 +2645,14 @@ function renderMock(){const el=$('#mock');if(!el)return;const L=(S.mock||[]).sli
       ${done?'':diff.length?`<small>偏差値が変わった教科は、始める本のレベル・周回数・過去問を始める時期が変わります。進んだ分は残ります。</small><button type="button" class="pri" data-mkrev style="width:100%;margin-top:8px">${S.univ?'この偏差値で計画を見直す':'この偏差値を記録する'}</button>`:'<small>いまの設定と同じ偏差値です。見直しは要りません。</small>'}
       ${lm.j?`<small>志望校の判定：<b>${esc(lm.j)}</b>（${JDGT[lm.j]||''}）${/[DE]/.test(lm.j)?'。判定が低めなので、過去問の前に弱い教科の基礎を見直すのがおすすめです。':''}</small>`:''}</div>`}
   const mp=(S.mockPlan||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).filter(m=>m.date>=TODAY);
-  el.innerHTML=`<h3>模試の記録</h3>${chart}${rev}${L.slice().reverse().map((m,i)=>`<div class="mkr"><div><b>${esc(m.name)}</b><small>${fmtD(m.date)}${m.j?' ・判定 '+esc(m.j):''}</small></div><div class="mkv">${Object.entries(m.dev).map(([sb,v])=>{const s=(m.sc||{})[sb];return `<span style="${scv(sb)}">${esc(sb)} <b>${v}</b>${s?`<em>${s[0]}/${s[1]}点</em>`:''}</span>`}).join('')}</div><button type="button" class="rm" data-mkdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px">模試の偏差値を入れると、教科ごとの伸びがグラフになり、計画にも使えます</p>'}
-    <details class="badd"><summary>＋ 模試の結果を追加</summary><div class="baddf"><label class="f">模試を選ぶ<select id="mkN"><option value="">選んでください</option>${MOCKS.map(([g,L])=>`<optgroup label="${g}">${L.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')}<option value="__other">その他（名前を入れる）</option></select></label><input id="mkN2" placeholder="模試の名前" maxlength="20" hidden><label class="f">受けた日<input type="date" id="mkD" value="${TODAY}"></label>
+  el.innerHTML=`<h3>模試の記録</h3><button type="button" class="pri mkbig" data-mkopen>＋ 模試の結果を入力する</button>${chart}${sum}${rev}${L.slice().reverse().map((m,i)=>`<div class="mkr"><div><b>${esc(m.name)}</b><small>${fmtD(m.date)}${m.j?' ・判定 '+esc(m.j):''}</small></div><div class="mkv">${Object.entries(m.dev).map(([sb,v])=>{const s=(m.sc||{})[sb];return `<span style="${scv(sb)}">${esc(sb)} <b>${v}</b>${dch(DF[m.id+'|'+sb])}${s?`<em>${s[0]}/${s[1]}点</em>`:''}</span>`}).join('')}</div><button type="button" class="rm" data-mkdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px">模試の偏差値を入れると、教科ごとの伸びがグラフになり、計画にも使えます</p>'}
+    <details class="badd" id="mkAddD"${L.length?'':' open'}><summary>＋ 模試の結果を追加</summary><div class="baddf"><label class="f">模試を選ぶ<select id="mkN"><option value="">選んでください</option>${MOCKS.map(([g,L])=>`<optgroup label="${g}">${L.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')}<option value="__other">その他（名前を入れる）</option></select></label><input id="mkN2" placeholder="模試の名前" maxlength="20" hidden><label class="f">受けた日<input type="date" id="mkD" value="${TODAY}"></label>
       <div class="f">志望校の判定（わかれば選ぶ）<div class="chips mkj" id="mkJ" data-v="">${JDG.map(j=>`<button type="button" data-mkj="${j}" aria-pressed="false">${j}</button>`).join('')}<button type="button" data-mkj="" aria-pressed="true">なし</button></div><small class="note" style="margin:0">A=合格可能性80%以上／B=60%／C=40%／D=20%／E=20%未満（目安。模試ごとに決め方は違います）</small></div>
-      <div class="mkin">${S.subj.map(sb=>`<div class="mkrow" style="${scv(sb)}"><span>${esc(sb)}</span><input type="number" inputmode="decimal" min="20" max="90" step="0.1" data-mks="${esc(sb)}" placeholder="偏差値"><input type="number" inputmode="numeric" min="0" step="1" data-mkp="${esc(sb)}" placeholder="得点"><input type="number" inputmode="numeric" min="1" step="1" data-mkf="${esc(sb)}" placeholder="満点"></div>`).join('')}</div><p class="note" style="margin:0">得点・満点は書かなくてもOKです</p><button type="button" class="pri" id="mkAdd">記録する</button></div></details>
+      <div class="mkin">${S.subj.map(sb=>`<div class="mkrow" style="${scv(sb)}"><span>${esc(sb)}</span><input type="number" inputmode="decimal" min="20" max="90" step="0.1" data-mks="${esc(sb)}" placeholder="${lastV[sb]!=null?'偏差値（前回'+lastV[sb]+'）':'偏差値'}"><input type="number" inputmode="numeric" min="0" step="1" data-mkp="${esc(sb)}" placeholder="得点"><input type="number" inputmode="numeric" min="1" step="1" data-mkf="${esc(sb)}" placeholder="満点"></div>`).join('')}</div><p class="note" style="margin:0">得点・満点は書かなくてもOKです</p><button type="button" class="pri" id="mkAdd">記録する</button></div></details>
     <h3 style="margin-top:16px;font-size:16px">次の模試の予定</h3>
     ${mp.map(m=>`<div class="bli"><b>${esc(m.name)}</b><span>${fmtD(m.date)}（あと${Math.round((parse(m.date)-parse(TODAY))/864e5)}日）</span><button type="button" class="rm" data-mpdel="${esc(m.id)}" aria-label="消す">×</button></div>`).join('')||'<p class="muted" style="font-size:13px;margin:4px 0">まだありません</p>'}
     <details class="badd"><summary>＋ 模試の予定を入れる</summary><div class="baddf"><input id="mpN" placeholder="模試の名前" maxlength="20"><input type="date" id="mpD" min="${TODAY}"><p class="note" style="margin:0">模試の日程は毎年かわります。申し込んだ模試の案内で日付を確かめて入れてください。入れると、カレンダーに「模試」と出ます。</p><button type="button" class="pri" id="mpAdd">予定に入れる</button></div></details>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-mkopen]')){const d=$('#mkAddD');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}}});
 document.addEventListener('change',e=>{if(e.target.id==='mkN'){const o=$('#mkN2');if(o)o.hidden=e.target.value!=='__other'}});
 document.addEventListener('click',e=>{const jb=e.target.closest('[data-mkj]');if(jb){const w=$('#mkJ');w.dataset.v=jb.dataset.mkj;w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===jb));return}
   const d=e.target.closest('[data-mkdel]');if(d){S.mock=(S.mock||[]).filter(m=>m.id!==d.dataset.mkdel);save();renderMock();return}
