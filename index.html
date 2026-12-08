@@ -114,16 +114,8 @@ button:disabled{opacity:.5;cursor:wait}
     <button type="button" class="pri" id="plusWant" style="width:100%;min-height:52px"></button>
     <label class="f" style="margin-top:10px">AIが計画を直してくれるなら、月いくらまで払う？<select id="plusPay"><option value="">選ばない</option><option>払わない</option><option>〜300円</option><option>〜500円</option><option>〜800円</option><option>〜1000円</option><option>1000円以上</option></select></label>
     <p class="note" id="plusUse"></p>
-    <button type="button" id="plusSend" style="width:100%">この答えを作者に送る</button>
+    <button type="button" id="plusSend" style="width:100%">この答えを作者にLINEで送る</button>
   </div>
-  <div class="panel" style="margin-top:18px">
-    <h2>ご意見</h2>
-    <textarea id="fbText" rows="3" placeholder="使いにくい所・欲しい機能"></textarea>
-    <label class="f" style="margin-top:10px">有料なら月いくら？<select id="fbPay"><option value="">選ばない</option><option>払わない</option><option>〜300円</option><option>〜500円</option><option>〜800円</option><option>〜1000円</option><option>1000円以上</option></select></label>
-    <button type="button" class="pri" id="fbSend" style="margin-top:12px">送る</button>
-    <div id="fbOwner" hidden style="margin-top:18px"><h3 style="font-size:17px;margin-bottom:6px">届いたご意見</h3><div id="fbList"></div></div>
-  </div>
-
 <style>
 .subj{border-top:1.5px dashed var(--line);padding-top:12px;margin-top:12px}
 .subj:first-child{border-top:0;margin-top:0;padding-top:0}
@@ -363,7 +355,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <li><b>集める情報</b>：志望校・教科・参考書・勉強時間・模試の結果など、あなたが入力した情報だけです。名前やメールアドレスの登録はいりません。</li>
   <li><b>保存場所</b>：入力した情報はお使いのブラウザの中（localStorage）に保存され、作者のサーバーには送られません。</li>
   <li><b>写真</b>：勉強時間の計測中の確認では、写真も動画も使いません（確認はこの端末の中だけで行います）。参考書の登録やChatGPTで聞くときに選んだ写真は、保存しません。</li>
-  <li><b>ほかのサービス</b>：「ChatGPTで聞く」を押すと、あなたの計画や質問の文（写真を選んだ場合は写真も）がChatGPT（OpenAI）に渡ります。写真には顔・名前・学校名が写らないようにしてください。感想や価格アンケートの「送る」を押すと、書いた感想・選んだ価格・「ChatGPTで聞く」を使った回数だけが、作者のGoogleフォーム（回答は作者のGoogleスプレッドシートに溜まります）に送られます。名前・志望校・計画・写真は送りません。送るボタンを押さない限り、何も送られません。LINEで送る場合はLINEが開きます。それぞれのサービスの規約に従います。文字の表示にGoogle Fontsを使っています。</li>
+  <li><b>ほかのサービス</b>：「ChatGPTで聞く」を押すと、あなたの計画や質問の文（写真を選んだ場合は写真も）がChatGPT（OpenAI）に渡ります。写真には顔・名前・学校名が写らないようにしてください。価格アンケートの「この答えを作者にLINEで送る」を押すと、LINEが開き、選んだ価格・待ちたいかどうか・「ChatGPTで聞く」を使った回数の文が入った状態になります。送るかどうかはあなたが決めます。作者のサーバーに自動で送られることはありません。それぞれのサービスの規約に従います。文字の表示にGoogle Fontsを使っています。</li>
   <li><b>解析・広告</b>：アクセス解析や広告のための追跡はしていません。「ChatGPTで聞く」を使った回数は、この端末の中で数えるだけで、どこにも送りません。</li>
   <li><b>将来のAI機能</b>：今後、PlanPathの中で答えるAIコーチ（有料予定）をつける場合は、事前にお知らせします。その場合、質問・計画・進み具合・写真は、AIを提供する米国の会社に送られます。名前・学校名・メールアドレスは送らず、写真は回答後にすぐ消します。生年月の確認と、18歳未満の方への保護者の同意の確認を行ったうえで、同意をいただいてから始めます。AIの答えは間違うことがあります。</li>
   <li><b>消し方</b>：ブラウザの「サイトデータを削除」で、すべての記録が消えます。</li>
@@ -2190,36 +2182,10 @@ const plusMsg=()=>`【PlanPath＋について】\nAIボタンを使った回数�
 function plusDraw(){const b=$('#plusWant');if(!b)return;b.textContent=S.plusWait?'✓ PlanPathのAIを待っています（押すと取り消し）':'🔔 PlanPathの中で答えるAIが使えるようになったら使いたい';$('#plusPay').value=S.plusPay||'';$('#plusUse').textContent=`この1週間にChatGPTで聞くを使った回数：${aiWeek()}回（この端末に数えているだけで、どこにも送りません）`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-plus]')){go('goal');setTimeout(()=>{const p=$('#plusP');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},120);return}
   if(e.target.id==='plusWant'){S.plusWait=!S.plusWait;save();plusDraw();toast(S.plusWait?'ありがとうございます。使えるようになったら案内できるよう、記録しました':'取り消しました');return}
-  if(e.target.id==='plusSend'&&formOn()){formSend({text:'【PlanPath＋アンケート】',pay:S.plusPay||'',use:aiWeek(),want:S.plusWait?'はい':'いいえ'}).then(()=>toast('送りました。ありがとうございます！')).catch(()=>toast('送れませんでした'));return}
   if(e.target.id==='plusSend'){const m=plusMsg();copyQuiet(m);window.open('https://line.me/R/share?text='+encodeURIComponent(m),'_blank','noopener');toast('LINEが開きます。作者を選んで送ってください（文はコピー済み）')}});
 document.addEventListener('change',e=>{if(e.target.id==='plusPay'){S.plusPay=e.target.value;save()}});
 plusDraw();
-/* ---------- ご意見ボックス ---------- */
-/* 作者のGoogleフォーム（回答はスプレッドシートに溜まる）。id と entry 番号を入れると、LINEを使わずに直接送れる。空のままならLINE共有のまま */
-const FORM={id:'',text:'',pay:'',use:'',want:''};
-const formOn=()=>!!(FORM.id&&FORM.text);
-async function formSend(o){const f=new URLSearchParams();f.append(FORM.text,o.text||'');if(FORM.pay)f.append(FORM.pay,o.pay||'');if(FORM.use)f.append(FORM.use,String(o.use??''));if(FORM.want)f.append(FORM.want,o.want||'');
-  await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`,{method:'POST',mode:'no-cors',body:f})}
-async function sendFb(){
-  const t=$('#fbText').value.trim(),pay=$('#fbPay').value;if(!t&&!pay){toast('ひとこと書いてください');return}
-  if(formOn()){$('#fbSend').disabled=true;try{await formSend({text:t,pay,use:aiWeek(),want:S.plusWait?'はい':'いいえ'});$('#fbText').value='';$('#fbPay').value='';toast('送りました。ありがとうございます！')}catch(err){toast('送れませんでした。もう一度か、LINEで作者に送ってください')}$('#fbSend').disabled=false;return}
-  if(!db||!uid){const msg=`【PlanPathの感想】\n${t}${pay?`\n有料なら：${pay}`:''}\nAIボタン：この1週間で${aiWeek()}回`;copyQuiet(msg);window.open('https://line.me/R/share?text='+encodeURIComponent(msg),'_blank','noopener');toast('LINEが開きます。作者を選んで送ってください（文はコピー済み）');$('#fbText').value='';$('#fbPay').value='';return}
-  $('#fbSend').disabled=true;
-  try{const ref=db.doc(`feedback/${uid}`);const s=await ref.get();const old=s.exists?(s.data().items||[]):[];
-    await ref.set({items:old.concat({t:t.slice(0,1000),pay,at:Date.now(),subj:S.subj,level:S.target}).slice(-20),at:Date.now()});
-    $('#fbText').value='';$('#fbPay').value='';toast('送りました。ありがとうございます！')}
-  catch(err){toast('ここからは送れませんでした。感想はLINEなどで作者に直接送ってください')}
-  $('#fbSend').disabled=false}
-$('#fbSend').addEventListener('click',sendFb);
-let fbUnsub=null;
-async function ownerFb(){ // オーナーだけ：届いたご意見を見る
-  if(!U||!db||fbUnsub)return;let own=false;try{own=await U.isOwner()}catch(e){}if(!own)return;
-  $('#fbOwner').hidden=false;
-  try{fbUnsub=db.collection('feedback').onSnapshot(async q=>{const rows=q.docs.flatMap(d=>(d.data().items||[]).map(x=>({...x,id:d.id}))).sort((a,b)=>b.at-a.at);
-    let nm={};try{nm=await U.profiles([...new Set(rows.map(r=>r.id))])}catch(e){}
-    $('#fbList').innerHTML=rows.length?rows.map(r=>`<div class="fbi"><small>${esc((nm[r.id]||{}).name||'ユーザー')} ・ ${new Date(r.at).toLocaleDateString('ja-JP')}${r.pay?` ・ 払える額：${esc(r.pay)}`:''}</small><div>${esc(r.t)}</div></div>`).join('')
-      :'<p class="muted" style="font-size:14px">まだ届いていません。</p>'},()=>{fbUnsub=null})}catch(e){}
-}
+async function ownerFb(){}
 
 /* ---------- カレンダー表示の計画 ---------- */
 let calM='',calSel='';
