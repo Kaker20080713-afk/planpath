@@ -852,6 +852,10 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .roadn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.roadn div{border-radius:14px;padding:8px 10px;background:#f6f5fa}.roadn small{display:block;font-size:11px;color:var(--sub)}.roadn b{font-size:17px;color:var(--navy)}
 .roadv{font-size:13px;font-weight:800;margin:8px 0 0}.roadv.ok{color:#16a34a}.roadv.tight{color:#d97706}.roadv.ng{color:#e5484d}
 .lvch button{min-height:36px;padding:4px 12px;font-size:13px}.lvch{margin-top:4px}.obc{align-items:flex-start}.obcs select{width:auto;min-height:34px;padding:2px 8px;margin:4px 0 2px;font-size:14px}.obcl{display:flex;gap:4px;flex-wrap:wrap}
+.dvl{display:grid;gap:8px;margin:10px 0 4px;text-align:left}.dvr{background:#fff;border-radius:16px;padding:8px 12px;display:grid;gap:4px;border-left:4px solid var(--sc)}
+.dvh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dvh b{font-size:16px;color:color-mix(in srgb,var(--sc) 72%,#000)}
+.dvs{display:flex;align-items:center;gap:4px}.dvs button{min-height:38px;min-width:38px;padding:0 6px;font-weight:900;font-size:14px}.dvs input{width:68px;min-height:38px;text-align:center;font-size:20px;font-weight:900;padding:0 4px;color:var(--navy)}
+.dvr small{color:var(--sub);font-size:11.5px;font-weight:700;line-height:1.4}.dvq{text-align:left;margin:6px 0}.dvq small{font-weight:800;color:var(--sub);font-size:12px}
 .rmt{display:grid;gap:2px;padding:4px 0}.rmln{position:relative;height:64px}.rmln .rmb{top:2px;height:36px}
 .rmnm{position:absolute;top:41px;font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15;color:color-mix(in srgb,var(--sc) 70%,#000)}.rmnm small{display:block;font-size:9.5px;font-weight:700;color:var(--sub)}
 .rmr{min-height:0!important}
@@ -1298,8 +1302,8 @@ function autoPlan(prog={}){
   const p0=parse(planStart()),end=parse(S.end),span=Math.round((end-p0)/864e5);
   const rv=Math.min(21,Math.max(3,Math.round(span*.12))),last=addD(end,-1-rv),len=Math.max(1,Math.round((last-p0)/864e5));
   // 志望校から逆算：参考書は過去問の時期までに終わらせ、そのあと過去問に集中する
-  const REV=!!S.univ,pre=S.target>=4?150:120,bEnd=REV?new Date(Math.min(+last,Math.max(+addD(p0,Math.round(span*.55)),+addD(end,-pre+20)))):last,lenB=Math.max(1,Math.round((bEnd-p0)/864e5));
-  const pastFrom=b=>{if(!REV)return p0;const s=b.kind==='ct'?addD(parse(ctDate()),-75):addD(end,-pre);return s>p0?s:p0};
+  const REV=!!S.univ,lenOf=s=>{if(!REV)return Math.max(1,Math.round((last-p0)/864e5));const pre=preDays(devOf(s),'u'),bE=new Date(Math.min(+last,Math.max(+addD(p0,Math.round(span*.55)),+addD(end,-pre+20))));return Math.max(1,Math.round((bE-p0)/864e5))},bEnd=REV?new Date(Math.min(+last,Math.max(+addD(p0,Math.round(span*.55)),+addD(end,-120+20)))):last,lenB=Math.max(1,Math.round((bEnd-p0)/864e5));
+  const pastFrom=b=>{if(!REV)return p0;const s=b.kind==='ct'?addD(parse(ctDate()),-preDays(devOf(b.s),'ct')):addD(end,-preDays(devOf(b.s),'u'));return s>p0?s:p0};
   const items=[];
   books().filter(b=>b.on&&S.subj.includes(b.s)&&(b.kind==='ct'||b.kind==='univ')).forEach(b=>{let en=b.endDate&&okDate(b.endDate)?b.endDate:ymd(addD(end,-1));if(en<ymd(p0))en=ymd(p0);
     let sf=ymd(pastFrom(b));if(sf>en)sf=en;items.push({id:b.id,start:sf,end:en,rounds:b.rounds,off:prog[b.id]||0})});
@@ -1309,12 +1313,12 @@ function autoPlan(prog={}){
       let en=ymd(addD(p0,Math.max(a,z-1)));if(b.endDate&&okDate(b.endDate))en=b.endDate>=ymd(addD(p0,a))?b.endDate:ymd(addD(p0,a));
       items.push({id:b.id,start:ymd(addD(p0,a)),end:en,rounds:b.rounds,off:prog[b.id]||(S.sel[b.id]||{}).doneN||0})})};
   S.subj.forEach(s=>{const bs=books().filter(b=>b.s===s&&b.on&&b.kind!=='ct'&&b.kind!=='univ').sort((a,b)=>a.lv-b.lv||co(a.cat)-co(b.cat));
-    if(!REV){lane(bs,lenB,false);return}
+    const LS=lenOf(s);if(!REV){lane(bs,lenB,false);return}
     // 逆算モード：暗記もの（単語・熟語・一問一答）は初日から並行して最後まで、ほかはやさしい順に1冊ずつ
-    const V=/単語|熟語|一問一答/,vb=bs.filter(b=>V.test(b.cat)).sort((a,b)=>/熟語/.test(a.cat)-/熟語/.test(b.cat)||a.lv-b.lv);lane(vb,lenB,true);
+    const V=/単語|熟語|一問一答/,vb=bs.filter(b=>V.test(b.cat)).sort((a,b)=>/熟語/.test(a.cat)-/熟語/.test(b.cat)||a.lv-b.lv);lane(vb,LS,true);
     // 共テ対策の問題集は、共テの前日までに終わらせる
-    const CT=b=>/共通テスト|リスニング/.test(b.cat),cd=parse(ctDate());bs.filter(CT).forEach(b=>{let st=addD(cd,-120);if(st<p0)st=p0;let en=addD(cd,-1);if(en<st)en=st;items.push({id:b.id,start:ymd(st),end:ymd(en),rounds:b.rounds,off:prog[b.id]||(S.sel[b.id]||{}).doneN||0})});
-    lane(bs.filter(b=>!V.test(b.cat)&&!CT(b)),lenB,false)});
+    const CT=b=>/共通テスト|リスニング/.test(b.cat),cd=parse(ctDate());bs.filter(CT).forEach(b=>{let st=addD(cd,-(preDays(devOf(b.s),'ct')+45));if(st<p0)st=p0;let en=addD(cd,-1);if(en<st)en=st;items.push({id:b.id,start:ymd(st),end:ymd(en),rounds:b.rounds,off:prog[b.id]||(S.sel[b.id]||{}).doneN||0})});
+    lane(bs.filter(b=>!V.test(b.cat)&&!CT(b)),LS,false)});
   S.algo=2;return {by:'auto',from:ymd(p0),items,testDow:S.testDow,summary:REV?`${S.school||'志望校'}から逆算し、参考書は${fmtD(ymd(bEnd))}までに終わらせて、そのあとは過去問に集中します。単語・一問一答は最後まで毎日続け、試験前の${rv}日間は総復習です。`:`教科ごとにルートの順番で1冊ずつ進め、単語・一問一答は最後まで毎日続けます。試験前の${rv}日間は総復習です。`,advice:[]};
 }
 
@@ -1322,7 +1326,7 @@ function autoPlan(prog={}){
 let sample=null;
 function planPrompt(prog={},forGpt){
   const sel=books().filter(b=>b.on&&S.subj.includes(b.s));
-  const info={今日:TODAY,志望校:S.school||'未記入',開始日:planStart(),試験日:S.end,志望レベル:LV[S.target],今のレベル:LV[S.cur],平日の勉強時間:S.wd+'時間',土日の勉強時間:S.we+'時間',
+  const info={今日:TODAY,志望校:S.school||'未記入',開始日:planStart(),試験日:S.end,志望レベル:LV[S.target],今のレベル:LV[S.cur],教科別の偏差値:S.dev||{},平日の勉強時間:S.wd+'時間',土日の勉強時間:S.we+'時間',
     確認テスト曜日:S.testDow<0?'なし':W[S.testDow]+'曜日',苦手教科:S.weak,本人のメモ:S.memo,
     参考書:forGpt?sel.map(b=>`${b.id}|${b.s}|${b.cat}|${b.name}|Lv${b.custom?'?':b.lv}|${b.n}${b.unit}|${b.min}分/${b.unit}|${b.rounds}周${b.endDate?'|'+b.endDate+'まで':''}${prog[b.id]?'|済'+prog[b.id]:''}`):sel.map(b=>({id:b.id,教科:b.s,分野:b.cat,名前:b.name,レベル:b.custom?'本人追加':b.lv,数:b.n,単位:b.unit,'1単位の分数':b.min,希望周回:b.rounds,'2周目以降の時間比':b.rate||1,希望終了日:b.endDate||'',済み数:prog[b.id]||(S.sel[b.id]||{}).doneN||0}))};
   const prompt=`あなたは大学受験の学習コーチです。参考書ルート型（基礎から順に1冊ずつ完璧にする）の考え方で、次の条件から勉強計画を作ってください。
@@ -1899,11 +1903,20 @@ const ROUTE={
  地学:[['d1',1],['d2',2],['d3',2,'ct']],
  情報:[['i3',1],['i2',2]],
  理科基礎:[['k1b',1],['k2b',1],['k5b',2],['k6b',2]]};
-function routeFor(U,cur,target){const {niji,ct}=univSubjects(U),u=univFind(U.name),R=U.grp==='理系',out=[];
-  [...new Set(niji.concat(ct))].forEach(s=>{const inN=niji.includes(s),cap=inN?target:Math.min(target,2),lo=Math.min(cur,cap);
+/* 偏差値 → 始める段階・周回・過去問を始める時期（自前の目安。塾・予備校・合格体験記などで広く言われる段階を参考にした）
+   段階：〜49 基礎から(Lv1) / 50〜58 標準から(Lv2) / 59〜64 応用から(Lv3) / 65〜 難関から(Lv4)。志望レベルより実力が上なら、参考書は飛ばして過去問へ */
+const devLv=d=>d<50?1:d<59?2:d<65?3:4;
+const devFromCur=c=>[0,42,52,60,68][c]||50;
+const BOOKLOW=[0,40,50,58,65];
+const devOf=s=>{const d=(S.dev||{})[s];return d>0?d:devFromCur(S.cur||2)};
+const preDays=(d,kind)=>kind==='ct'?(d>=65?160:d>=60?140:d>=55?110:75):(d>=70?270:d>=65?240:d>=60?200:d>=55?160:d>=50?135:120);
+const roundsFor=(b,d)=>{const base=defRounds(b),m=d-BOOKLOW[b.lv||2];if(/共通テスト|過去問|リスニング/.test(b.cat))return 1;return Math.max(1,Math.min(3,base+(m<0?1:0)-(m>=8?1:0)))};
+function routeFor(U,dev,target){const {niji,ct}=univSubjects(U),u=univFind(U.name),R=U.grp==='理系',out=[];
+  [...new Set(niji.concat(ct))].forEach(s=>{const inN=niji.includes(s),cap=inN?target:Math.min(target,2),d=(dev&&dev[s])||50,lo=devLv(d);
     (ROUTE[s]||[]).forEach(([id,lv,c])=>{if(c==='ct'){if(ct.includes(s))out.push(id);return}
-      if(c==='v'){if(cur<=2&&lv<=cap)out.push(id);return}if(c==='w'&&!(isKoku(u)&&inN&&target>=3))return;if(c==='R'&&!R)return;if(c==='B'&&R)return;
-      if(lv>=lo&&lv<=cap)out.push(id)})});
+      if(c==='v'){if(d<58&&lv<=cap)out.push(id);return}if(c==='w'&&!(isKoku(u)&&inN&&target>=3))return;if(c==='R'&&!R)return;if(c==='B'&&R)return;
+      const bk=DATA.find(x=>x.id===id),vo=bk&&/単語|熟語|一問一答/.test(bk.cat);
+      if(lv>=(vo?Math.max(1,lo-2):lo)&&lv<=cap)out.push(id)})});
   return out}
 
 /* ---------- はじめての設定：志望校から逆算 ---------- */
@@ -1945,14 +1958,17 @@ function obTargetDates(){const u=univFind(OB.U.name),y=examYear(OB.grade);return
 /* 設定を状態に反映（プレビューでも本番でも使う） */
 function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=obTargetDates();
   S.nick=OB.nick||S.nick;S.grade=OB.grade;S.univ={...U,date:dt.end};S.school=U.name+(U.fac?' '+U.fac:'');
-  S.type=(isKoku(u)?'国立':'私立')+U.grp;S.target=OB.target;S.cur=Math.min(OB.cur,OB.target);
+  S.type=(isKoku(u)?'国立':'私立')+U.grp;S.target=OB.target;
   S.start=TODAY;S.end=dt.end;S.ct=S.ct||{parts:{}};S.ct.date=dt.ct;const DH=OB.dayH||schHours(OB.sch);S.dayH=DH.slice();S.sch=JSON.parse(JSON.stringify(OB.sch));S.wd=Math.round((DH[1]+DH[2]+DH[3]+DH[4]+DH[5])/5*2)/2;S.we=Math.round((DH[0]+DH[6])/2*2)/2;S.blocks=schBlocks(OB.sch);{const sc=OB.sch.school;S.from=sc.on?fx(Math.min(1380,tm(sc.t)+(OB.sch.commute||0))):'17:00';S.fromWe=fx(Math.min(1380,tm(OB.sch.wakeWe)+60))}S.fin=S.fin||{};
   S.subj=[...new Set(niji.concat(ct))].sort((a,b)=>SUBJ.indexOf(a)-SUBJ.indexOf(b));
+  S.dev={};S.subj.forEach(s=>S.dev[s]=Math.max(25,Math.min(85,+(OB.dev||{})[s]||50)));
+  {const v=Object.values(S.dev),av=v.reduce((a,b)=>a+b,0)/Math.max(1,v.length);S.cur=Math.min(devLv(av),4)}
   // ルート：いったん全部外して、志望校とレベルから組み直す
   Object.keys(S.sel).forEach(id=>{const b=DATA.concat(S.custom||[]).find(x=>x.id===id);if(b&&!b.kind)S.sel[id].on=false});
-  const rt=routeFor(U,S.cur,S.target),own=OB.chosen.filter(id=>OB.stat[id]!=='done');
+  const rt=routeFor(U,S.dev,S.target),own=OB.chosen.filter(id=>OB.stat[id]!=='done');
   const ownKey=new Set(own.map(id=>{const b=DATA.find(x=>x.id===id);return b?b.s+'|'+b.cat+'|'+b.lv:''}));
   rt.forEach(id=>{const b=DATA.find(x=>x.id===id);if(!b||ownKey.has(b.s+'|'+b.cat+'|'+b.lv)&&!own.includes(id))return;S.sel[id]={...(S.sel[id]||{}),on:true}});
+  rt.forEach(id=>{if(own.includes(id))return;const b=DATA.find(x=>x.id===id);if(b&&S.sel[id]&&S.sel[id].on)S.sel[id].r=roundsFor(b,S.dev[b.s]||50)});
   own.forEach(id=>{const b=DATA.find(x=>x.id===id);S.sel[id]={...(S.sel[id]||{}),on:true};if(b&&!S.subj.includes(b.s))S.subj.push(b.s)});
   OB.chosen.filter(id=>OB.stat[id]==='done').forEach(id=>{S.fin[id]=true;S.sel[id]={...(S.sel[id]||{}),on:false}});
   OB.customs.forEach(c=>{if(S.custom.some(x=>x.name===c.name))return;const id='u'+Math.random().toString(36).slice(2,8);S.custom.push({id,s:c.s,cat:'参考書',name:c.name,lv:c.lv||2,unit:'ページ',n:200,min:4,custom:true});S.sel[id]={on:true,r:1}});
@@ -2002,6 +2018,13 @@ function obDayHTML(){const H=OB.dayH,tot=H.reduce((a,b)=>a+b,0);
   return `<h2>曜日ごとの勉強時間</h2><p class="obhint">ふだんの予定から出した目安です（食事・お風呂・休けいを引いた空き時間の6割）。＋−で直せます</p>
   <div class="dayh">${[1,2,3,4,5,6,0].map(w=>`<div class="dhr"><b class="${w===0?'sun':w===6?'sat':''}">${W[w]}</b><button type="button" data-dh="${w}:-0.5" aria-label="減らす">−</button><span>${H[w]}<i>時間</i></span><button type="button" data-dh="${w}:0.5" aria-label="増やす">＋</button></div>`).join('')}</div>
   <p class="obhint">1週間で 約${tot}時間</p>`}
+function obDevHTML(){const end=obTargetDates().end;OB.dev=OB.dev||{};
+  const rows=OB.subj.map(s=>{const v=OB.dev[s]||50,lo=devLv(v),pre=preDays(v,'u');
+    const note=lo>OB.target?`参考書は飛ばして、${fmtD(ymd(addD(parse(end),-pre)))}ごろから過去問が中心`:`Lv${lo}（${LVN[lo]}）の本から。過去問は${fmtD(ymd(addD(parse(end),-pre)))}ごろから`;
+    return `<div class="dvr" style="${scv(s)}"><div class="dvh"><b>${esc(s)}</b><div class="dvs"><button type="button" data-obdev="${esc(s)}:-5" aria-label="5下げる">−5</button><button type="button" data-obdev="${esc(s)}:-1" aria-label="1下げる">−</button><input type="number" inputmode="decimal" min="25" max="85" step="1" value="${v}" data-obdevin="${esc(s)}" aria-label="${esc(s)}の偏差値"><button type="button" data-obdev="${esc(s)}:1" aria-label="1上げる">＋</button><button type="button" data-obdev="${esc(s)}:5" aria-label="5上げる">＋5</button></div></div><small>${esc(note)}</small></div>`}).join('');
+  return `<h2>いまの偏差値は？</h2><p class="obhint">教科ごとに、直近の模試の偏差値を入れてください（1きざみで直せます）。わからない教科は今の手ごたえで。実力に合わせて、始める本・周回数・過去問の時期が変わります</p>
+  <div class="dvq"><small>まとめて決める</small><div class="chips">${[[42,'基礎から'],[52,'標準'],[60,'やや難'],[68,'難問もOK']].map(([v,t])=>`<button type="button" data-obdevall="${v}">${t}</button>`).join('')}</div></div>
+  <div class="dvl">${rows}</div><button type="button" class="pri obn" data-obnext>次へ</button>`}
 function renderOb(){
   const st=OB.step,dots=[...Array(OBN-1)].map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join(''),nx=(t,ok)=>`<button type="button" class="pri obn" data-obnext${ok?'':' disabled'}>${t}</button>`;
   let h='';
@@ -2014,7 +2037,7 @@ function renderOb(){
     <input id="obFac" class="obq" placeholder="学部（例：経済学部）※なくてもOK" value="${esc(OB.U.fac||'')}" maxlength="20">${I.grp}${I.ctp}
     <div class="obsum"><small>${isKoku(u)?'個別試験':'試験'}</small><b>${I.niji.map(esc).join('・')}</b>${I.ct.length?`<small>共通テスト</small><b>${I.ct.map(esc).join('・')}</b>`:''}</div>
     <div class="obpk"><small>目標レベル（志望校から自動。上げ下げできます）</small><div class="obchips">${[1,2,3,4].map(i=>`<button type="button" data-obtg="${i}" aria-pressed="${OB.target===i}">${LVN[i]}</button>`).join('')}</div></div>${nx('次へ',1)}`}
-  if(st===4)h=`<h2>いまの実力は？</h2><p class="obhint">模試の偏差値や、今の問題集の手ごたえで選んでください。ここからルートを始めます</p><div class="oblv">${[[1,'中学〜教科書から','偏差値45くらいまで・基礎があやしい'],[2,'基礎はできている','偏差値50前後・日東駒専レベル'],[3,'標準問題が解ける','偏差値55〜60・MARCH・地方国立レベル'],[4,'難しい問題も解ける','偏差値65以上・早慶・難関国立レベル']].map(([i,a,b])=>`<button type="button" data-obcur="${i}" aria-pressed="${OB.cur===i}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>`;
+  if(st===4)h=obDevHTML();
   if(st===5)h=obSchHTML()+`<button type="button" class="pri obn" data-obnext>次へ</button>`;
   if(st===-5)h=`<h2>1日の勉強時間の目安は？</h2><p class="obhint">授業を除いて、参考書で自習できる時間</p>
     <div class="obhr"><div><small>平日（時間）</small>${hrPick('wd',OB.wd,[1,1.5,2,2.5,3,3.5,4,5,6])}</div><div><small>週末（時間）</small>${hrPick('we',OB.we,[2,3,4,5,5.5,6,6.5,7,8,10])}</div></div>
@@ -2023,16 +2046,16 @@ function renderOb(){
   if(st===6)h=obDayHTML()+nx('次へ',OB.dayH.some(x=>x>0));
   if(st===7){h=obShelfHTML()+nx('次へ',1)}
   if(st===8){const r=obSim(),dt=obTargetDates(),bak=JSON.stringify(S);let body='';try{obApply();S.plan=autoPlan();body=roadHTML(r,true)}catch(e){}S=JSON.parse(bak);
-    h=`<h2>合格までの<span class="hl">逆算プラン</span></h2><p class="obhint">${esc(OB.U.name)}${OB.U.fac?' '+esc(OB.U.fac):''}（${esc(OB.U.grp)}）・${LVN[OB.target]}レベル・今の実力「${LVN[OB.cur]}」から</p>
+    h=`<h2>合格までの<span class="hl">逆算プラン</span></h2><p class="obhint">${esc(OB.U.name)}${OB.U.fac?' '+esc(OB.U.fac):''}（${esc(OB.U.grp)}）・${LVN[OB.target]}レベル・偏差値の平均 ${Math.round(OB.subj.reduce((a,s)=>a+(OB.dev[s]||50),0)/Math.max(1,OB.subj.length))}から</p>
     <label class="obfrom">本番の日（目安。わかれば直してください）<input type="date" id="obEnd" class="obdate" style="margin:0" value="${dt.end}" min="${TODAY}"></label>${body}
-    <p class="obhint">参考書は${r?r.books.length:0}冊。あとから「計画」タブで入れかえたり、分量・周回を変えたりできます</p>${nx(sample?'AIで仕上げて始める':'この計画で始める',1)}`}
+    <p class="obhint">参考書は${r?r.books.length:0}冊。あとから「計画」タブで入れかえたり、分量・周回を変えたりできます</p><p class="obhint">偏差値ごとの始める本・周回・過去問の時期は、塾や予備校、合格体験記などで広く言われる進め方を参考に作った目安です。人によって合う進め方は違うので、あとから自由に変えてください。</p>${nx(sample?'AIで仕上げて始める':'この計画で始める',1)}`}
   if(st===9){const nm=OB.nick||'あなた',k=OB.k||0,its=[[`${OB.U?esc(OB.U.name):'志望校'}の科目を決める`,'個別試験と共通テストの科目から、やる教科を決めます'],['合格レベルまでのルートを決める',`今の実力から${LVN[OB.target]}レベルまで、順番に参考書を並べます`],['毎日の計画とカレンダーを作る',`ふだんの予定から出した1週間 約${(OB.dayH||[]).reduce((a,b)=>a+b,0)}時間に合わせ、過去問の時期も入れます`]];
     $('#obBody').innerHTML=`<div class="bld"><b class="bldp">${OB.pct||0}<i>%</i></b><p>${esc(nm)}さん専用の計画を作っています</p><div class="bldl">${its.map(([a,b],i)=>`<div class="${i<k?'ok':i===k?'run':''}"><span class="bldc">${i<k?'✓':''}</span><div><b>${i+1}. ${a}</b><small>${esc(b)}</small></div></div>`).join('')}</div></div>`;return}
   $('#obBody').innerHTML=`<div class="obdots">${dots}</div>`+h+(st&&!(OB.re&&st===2)?`<button type="button" class="fclose" data-obback>戻る</button>`:`<button type="button" class="fclose" data-ob="close">${OB.re?'やめる':'あとで'}</button>`);
   if(st===2&&!OB.U){const q=$('#obUq');if(q&&OB.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function obBuild(){OB.pct=0;OB.k=0;const t0=Date.now(),T=2600;const tick=()=>{const r=Math.min(1,(Date.now()-t0)/T);OB.pct=Math.round(r*100);OB.k=Math.min(3,Math.floor(r*3.2));renderOb();if(r<1)setTimeout(tick,60);else setTimeout(obFinish,350)};tick()}
-function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.target=S.target||3;OB.end='';
+function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.dev=S.dev?{...S.dev}:{};OB.target=S.target||3;OB.end='';
   OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb()}
 function obFinish(){
   obApply();S.onboarded=true;S.done={};save();$('#ob').hidden=true;syncCtl();renderRoute();renderMe();renderPast();
@@ -2042,7 +2065,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-rechoose]')){onboard(true);return}
   const sd=e.target.closest('[data-schd],[data-dh]');if(sd){if(sd.dataset.schd){const [k,x]=sd.dataset.schd.split(':'),b=OB.sch[k];b.d=b.d.includes(+x)?b.d.filter(y=>y!==+x):[...b.d,+x]}
     else{const [w,v]=sd.dataset.dh.split(':');OB.dayH[+w]=Math.max(0,Math.min(14,OB.dayH[+w]+ +v))}const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy;return}
-  const x=e.target.closest('[data-obh],[data-obtab],[data-obcat],[data-obpick],[data-obst],[data-obmore],[data-obpk],[data-obtg]');
+  const x=e.target.closest('[data-obh],[data-obtab],[data-obcat],[data-obpick],[data-obst],[data-obmore],[data-obpk],[data-obtg],[data-obdev],[data-obdevall]');
   if(x){const d=x.dataset;
     if(d.obh){const [k,v]=d.obh.split(':');OB[k]=+v}
     else if(d.obtab){OB.tab=d.obtab;OB.cat='';OB.more=0}
@@ -2051,6 +2074,8 @@ document.addEventListener('click',e=>{
     else if(d.obst){const [id,v]=d.obst.split(':');OB.stat[id]=v}
     else if('obmore' in d)OB.more=1;
     else if(d.obtg)OB.target=+d.obtg;
+    else if(d.obdev){const i=d.obdev.lastIndexOf(':'),s=d.obdev.slice(0,i),dv=+d.obdev.slice(i+1);OB.dev[s]=Math.max(25,Math.min(85,(OB.dev[s]||50)+dv))}
+    else if(d.obdevall){OB.subj.forEach(s=>OB.dev[s]=+d.obdevall)}
     else if(d.obpk){const [k,n,v]=d.obpk.split(':'),P=OB.U.pick=OB.U.pick||{},I=univSubjects(OB.U);
       let cur=P[k]||(k==='cts'?I.ct.filter(s=>PICKS.理.includes(s)):k==='ctso'?I.ct.filter(s=>PICKS.社.includes(s)):(()=>{const u=univFind(OB.U.name),g=specParse(OB.U.grp==='理系'?u[5]:u[4]).groups[+k.slice(1)];return PICKS[g.k].slice(0,g.n)})());
       cur=cur.includes(v)?cur.filter(s=>s!==v):[...cur,v];if(cur.length>+n)cur=cur.slice(-n);if(!cur.length)return;P[k]=cur}
@@ -2071,11 +2096,13 @@ document.addEventListener('click',e=>{
   else if('obnext' in d){
     if(OB.step===0){const n=$('#obNick').value.trim();if(!n){toast('名前を入れてください');return}OB.nick=n.slice(0,20)}
     if(OB.step===3){OB.U.fac=($('#obFac').value||'').trim().slice(0,20);const c=$('#obCtUse');if(c)OB.U.ctUse=c.checked;const I=univSubjects(OB.U);OB.subj=[...new Set(I.niji.concat(I.ct))]}
+    if(OB.step===4)OB.subj.forEach(s=>{if(!(OB.dev[s]>0))OB.dev[s]=50});
     if(OB.step===5)OB.dayH=schHours(OB.sch);
     if(OB.step===8){const v=$('#obEnd').value;if(okDate(v)&&v>TODAY)OB.end=v;OB.step=9;renderOb();obBuild();return}
     OB.step++}
   renderOb()});
 document.addEventListener('input',e=>{if(e.target.id==='obQ')obHits(e.target.value);
+  if(e.target.dataset&&e.target.dataset.obdevin){const v=parseFloat(e.target.value);if(v>=25&&v<=85){OB.dev[e.target.dataset.obdevin]=Math.round(v*10)/10;const n=e.target.closest('.dvr').querySelector('small'),s=e.target.dataset.obdevin,lo=devLv(v),pre=preDays(v,'u'),end=obTargetDates().end;n.textContent=lo>OB.target?`参考書は飛ばして、${fmtD(ymd(addD(parse(end),-pre)))}ごろから過去問が中心`:`Lv${lo}（${LVN[lo]}）の本から。過去問は${fmtD(ymd(addD(parse(end),-pre)))}ごろから`}}
   if(e.target.id==='obUq'){OB.q=e.target.value;$('#obUl').innerHTML=obUnivList()}
   if(e.target.id==='obEnd'&&okDate(e.target.value)&&e.target.value>TODAY){OB.end=e.target.value;clearTimeout(OB.tm);OB.tm=setTimeout(()=>{const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy},500)}});
 document.addEventListener('change',e=>{const sv=e.target.dataset&&e.target.dataset.schv,so=e.target.dataset&&e.target.dataset.scho;
