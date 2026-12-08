@@ -2121,13 +2121,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='obNick'&&e.key==='Ente
 
 
 
-/* ---------- 計測中にアプリを離れたら一時停止／ブロック設定の案内 ---------- */
-let seAway=0;
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(SE.run&&SE.phase==='run')seAway=Date.now()}
-  else if(seAway){const gone=(Date.now()-seAway)/1000;seAway=0;
-    if(gone>15&&SE.run&&SE.phase==='run'){SE.left=Math.max(0,(SE.end-Date.now())/1000);const back=Math.min(gone,SE.total-SE.left);SE.lost+=back;S.away=(S.away||0)+1;sePause();$('#ses').hidden=false;seDraw();save();
-      toast(`アプリを${Math.round(gone/60)||1}分離れたので一時停止しました（その間は記録されません）`)}}});
+/* ---------- ブロック設定の案内（計測中は画面を移れない） ---------- */
 document.addEventListener('click',e=>{if(e.target.closest('[data-blk]')){$('#blk').hidden=false;return}
   if(e.target.id==='blkX'||e.target.id==='blkOk'){$('#blk').hidden=true;if(e.target.id==='blkOk'){S.blkSet=true;save();toast('これで誘惑をブロックできます')}return}
   const o=e.target.closest('[data-os]');if(o){document.querySelectorAll('[data-os]').forEach(b=>b.setAttribute('aria-pressed',b===o));document.querySelectorAll('[data-osv]').forEach(v=>v.hidden=v.dataset.osv!==o.dataset.os)}});
@@ -2350,23 +2344,29 @@ function seOpen(tid){const t=taskById(tid);if(!t)return;if(SE.run&&SE.tid!==tid)
   if(SE.phase==='done'&&!seFinOK(t,{checks:SE.checks,fin:SE.fin}))SE.phase='final';
   $('#ses').hidden=false;if(SE.phase==='final')seFinal();else seDraw()}
 let seSaved=0;
-function seProg(){if(!SE.tid||SE.phase==='set')return;const cred=Math.max(0,seEl()-SE.lost);S.tprog=S.tprog||{};S.tprog[SE.tid]={sec:Math.round(cred),target:SE.total,checks:SE.checks,cb:SE.doneBlk,fin:!!SE.fin};
+const seLocked=()=>SE.phase==='run'||SE.phase==='paused'||SE.phase==='check';
+function seKeep(){try{if(!SE.tid||!seLocked()){localStorage.removeItem('pp.se');return}localStorage.setItem('pp.se',JSON.stringify({tid:SE.tid,total:SE.total,left:SE.left,end:SE.end,run:SE.run,phase:SE.phase,lost:SE.lost,lastOk:SE.lastOk,checks:SE.checks,doneBlk:SE.doneBlk,fin:SE.fin,next:SE.next===Infinity?null:SE.next,cdEnd:SE.cdEnd}))}catch(e){}}
+function seRestore(){try{const v=JSON.parse(localStorage.getItem('pp.se')||'null');if(!v||!taskById(v.tid)){localStorage.removeItem('pp.se');return}
+  Object.assign(SE,v,{next:v.next==null?Infinity:v.next,prev:null});
+  if(SE.phase==='run'&&SE.run){SE.iv=setInterval(seTick,500)}else if(SE.phase==='check'){SE.iv=setInterval(seTick,500);$('#sckTxt').textContent='今開いているノートや参考書を撮ってください。AIが勉強中か確認します。';$('#sckCdw').hidden=false;$('#sckLater').hidden=true;$('#sck').hidden=false;$('#sckMsg').textContent=''}
+  $('#ses').hidden=false;seDraw()}catch(e){}}
+function seProg(){seKeep();if(!SE.tid||SE.phase==='set')return;const cred=Math.max(0,seEl()-SE.lost);S.tprog=S.tprog||{};S.tprog[SE.tid]={sec:Math.round(cred),target:SE.total,checks:SE.checks,cb:SE.doneBlk,fin:!!SE.fin};
   document.querySelectorAll(`[data-g="${CSS.escape(SE.tid)}"] i`).forEach(i=>i.style.width=Math.min(100,cred/SE.total*100)+'%');
   if(Date.now()-seSaved>15000){seSaved=Date.now();save()}}
-function seDraw(){seProg();const t=taskById(SE.tid);if(!t){const pl=$('#sesPill');if(pl)pl.hidden=true;return}const el=seEl(),cred=Math.max(0,el-SE.lost);
+function seDraw(){seProg();if(seLocked())$('#ses').hidden=false;const t=taskById(SE.tid);if(!t){const pl=$('#sesPill');if(pl)pl.hidden=true;return}const el=seEl(),cred=Math.max(0,el-SE.lost);
   const mm=Math.round(SE.total/60);
   let body='';
   if(SE.phase==='set')body=`<div class="sesh">何分やる？</div><div class="pq" style="justify-content:center">${[...new Set([t.min,25,50,90].filter(x=>x>=5))].map(m=>`<button type="button" data-sm="${m}" aria-pressed="${mm===m}">${hm(m)}${m===t.min?'（予定）':''}</button>`).join('')}</div>
     <div class="qin"><input type="number" id="sesMin" min="5" max="300" inputmode="numeric" value="${mm}"><button type="button" class="pri" id="sesGo">始める</button></div>
-    <p class="obhint">${isPast(t.b)?'途中のチェックなし。終わったら解答欄の写真で記録':'途中で1回以上、ランダムにノートの写真チェックがあります'}・アプリを離れると一時停止</p><button type="button" class="blklink" data-blk>🔒 ほかのアプリをブロックする設定</button>`;
+    <p class="obhint">${isPast(t.b)?'途中のチェックなし。終わったら解答欄の写真で記録':'途中で1回以上、ランダムにノートの写真チェックがあります'}・始めると、終わるまでほかの画面には移れません</p><button type="button" class="blklink" data-blk>🔒 ほかのアプリをブロックする設定</button>`;
   else if(SE.phase==='final')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh">最後に写真で記録</div><p class="muted">${isPast(t.b)?'答えを書いた解答欄を撮ってください':'今日やったノートや参考書を撮ってください'}</p><button type="button" class="pri obn" id="sesFinShot">📷 撮って送る</button>`;
   else if(SE.phase==='done')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh ok">ゲージ満タン！</div><p class="muted">記録される時間 ${hm(Math.round(cred/60))}・写真合格 ${SE.checks}回</p><button type="button" class="pri obn" id="sesDone">✓ 完了する</button>`;
   else body=`<div class="gg big"><i style="width:${Math.min(100,cred/SE.total*100)}%"></i></div><div class="sesh">${SE.phase==='paused'?'一時停止中':'集中しています'}</div><p class="muted">記録中 ${hm(Math.floor(cred/60))}${SE.checks?`・写真合格 ${SE.checks}回`:''}</p>
-    <div class="facts"><button type="button" class="pri" id="sesPause">${SE.run?'一時停止':'再開'}</button><button type="button" class="ghost" id="sesStop">中断する</button></div>`;
+    <div class="facts"><button type="button" class="pri" id="sesPause">${SE.run?'一時停止':'再開'}</button><button type="button" class="ghost" id="sesStop">終了する</button></div><p class="obhint">計測中はほかの画面に移れません。やめるときは「終了する」を押してください（途中まで保存されます）</p>`;
   $('#sesBody').style.cssText=scv(t.b.s);$('#sesBody').innerHTML=`<div class="flabel"><span class="stag">${esc(t.b.s)}</span> ${esc(t.b.name)}</div><div class="muted" style="font-size:13px">${esc(rangeText(t.b,t.a,t.z))}</div>
     <div class="ftime">${fmtT(SE.phase==='set'?SE.total:Math.max(0,SE.left))}</div>${body}
-    <button type="button" class="fclose" id="sesClose">${SE.run?'画面を閉じる（計測は続く）':'閉じる'}</button>`;
-  const pill=$('#sesPill');pill.hidden=!(SE.phase&&SE.phase!=='set'&&$('#ses').hidden);if(!pill.hidden)pill.textContent=`${SE.phase==='done'?'✓ 完了を押す':SE.phase==='final'?'📷 写真で記録':'⏱ '+fmtT(Math.max(0,SE.left))} ${t.b.name}`;
+    ${seLocked()?'':'<button type="button" class="fclose" id="sesClose">閉じる</button>'}`;
+  const pill=$('#sesPill');pill.hidden=!(SE.phase&&SE.phase!=='set'&&!seLocked()&&$('#ses').hidden);if(!pill.hidden)pill.textContent=`${SE.phase==='done'?'✓ 完了を押す':SE.phase==='final'?'📷 写真で記録':'⏱ '+fmtT(Math.max(0,SE.left))} ${t.b.name}`;
 }
 function seStart(){SE.run=true;SE.phase='run';SE.end=Date.now()+SE.left*1000;if(SE.next===Infinity)seSched();clearInterval(SE.iv);SE.iv=setInterval(seTick,500);seDraw()}
 function sePause(){if(SE.run)SE.left=Math.max(0,(SE.end-Date.now())/1000);SE.run=false;clearInterval(SE.iv);SE.phase='paused';seDraw()}
@@ -2625,7 +2625,7 @@ document.addEventListener('click',e=>{const jb=e.target.closest('[data-mkj]');if
     const mv=$('#mkN').value;if(!mv){toast('模試を選んでください');return}const mname=mv==='__other'?($('#mkN2').value.trim()||'模試'):mv;
     S.mock=(S.mock||[]).concat({id:'k'+Date.now().toString(36),name:mname.slice(0,24),date,dev,sc,j:$('#mkJ').dataset.v||''});save();renderMock();toast('模試の結果を記録しました。下の「計画に使う」で計画を見直せます')}});
 autoRebase();
-syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();
+syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();seRestore();
 connect();
 }
 </script>
