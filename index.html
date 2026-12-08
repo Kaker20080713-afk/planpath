@@ -296,12 +296,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   </div>
   </div>
 </div>
+<div class="launch" id="launch" hidden role="dialog" aria-label="計画ができました"><div class="lrays"></div><div class="lparts" id="lparts"></div>
+  <div class="lin"><div class="ldays">合格まで あと<b id="lDays"></b>日</div><h1 id="lBig"></h1><p id="lLine"></p><button type="button" class="pri obn" id="lGo">さあ、はじめる</button></div></div>
 <div class="intro" id="intro" hidden role="dialog" aria-label="PlanPathの紹介">
   <button type="button" class="introskip" id="introSkip">スキップ</button>
   <div class="introtrk" id="introTrk">
-    <section><div class="ie">🔒</div><h2>時間計測で、<br>ズルできない</h2><p>始めたら、終わるまでほかの画面には移れません。ランダムな時間の確認タップで、ほんとうに机にいるかを確かめます。</p><ul><li>アプリを離れた時間は記録されない</li><li>勝手に増やせない、正直な勉強時間</li><li>写真や動画は送りません</li></ul></section>
-    <section><div class="ie">🎯</div><h2>志望校から、<br>合格まで逆算</h2><p>志望校と今の偏差値を入れるだけ。合格までに何をいつやるか、参考書・1日の勉強・過去問の時期まで自動で決まります。</p><ul><li>武田塾など広く言われる進め方を参考にしたルート</li><li>偏差値が高い人は基礎を飛ばして過去問へ</li><li>1日の予定とカレンダーまで作成</li></ul></section>
-    <section><div class="ie">⏱️</div><h2>1日を、<br>分単位で計画</h2><p>「今日はこれをやる」を、参考書のどこからどこまで、何分でやるかまで決めます。迷う時間がなくなります。</p><ul><li>ふだんの予定から、曜日ごとの勉強時間を自動で割り出し</li><li>タスクごとに「◯分」の目安つき</li><li>遅れても、残りの日で組み直せる</li></ul></section>
+    <section class="act"><div class="stage st1"><div class="ring"><svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52"/></svg><div class="cnt"></div><small>集中中</small></div><span class="lk">🔒</span><span class="tapb">確認タップ ✓</span></div><h2>時間計測で、<br>ズルできない</h2><p>始めたら、終わるまでほかの画面には移れません。ランダムな時間の確認タップで、ほんとうに机にいるかを確かめます。</p><ul><li>アプリを離れた時間は記録されない</li><li>勝手に増やせない、正直な勉強時間</li><li>写真や動画は送りません</li></ul></section>
+    <section><div class="stage st2"><div class="scene"><div class="stack"><i class="bk" style="--z:0px;--c:#6d5ff0"></i><i class="bk" style="--z:26px;--c:#2fa7d6"></i><i class="bk" style="--z:52px;--c:#f0a030"></i><i class="bk" style="--z:78px;--c:#e0527a"></i></div></div><span class="flag">🌸 合格</span><span class="leg"><em style="--c:#6d5ff0">基礎</em><em style="--c:#2fa7d6">標準</em><em style="--c:#f0a030">応用</em><em style="--c:#e0527a">過去問</em></span></div><h2>志望校から、<br>合格まで逆算</h2><p>志望校と今の偏差値を入れるだけ。合格までに何をいつやるか、参考書・1日の勉強・過去問の時期まで自動で決まります。</p><ul><li>武田塾など広く言われる進め方を参考にしたルート</li><li>偏差値が高い人は基礎を飛ばして過去問へ</li><li>1日の予定とカレンダーまで作成</li></ul></section>
+    <section><div class="stage st3"><div class="tl"><div class="tr" style="--i:0;--w:62%;--c:#6d5ff0"><b>19:00</b><u><i>英単語 25分</i></u></div><div class="tr" style="--i:1;--w:86%;--c:#2fa7d6"><b>19:25</b><u><i>数学 40分</i></u></div><div class="tr" style="--i:2;--w:48%;--c:#f0a030"><b>20:05</b><u><i>国語 20分</i></u></div><div class="tr" style="--i:3;--w:74%;--c:#e0527a"><b>20:25</b><u><i>日本史 30分</i></u></div></div><span class="tot">今日 1時間55分</span></div><h2>1日を、<br>分単位で計画</h2><p>「今日はこれをやる」を、参考書のどこからどこまで、何分でやるかまで決めます。迷う時間がなくなります。</p><ul><li>ふだんの予定から、曜日ごとの勉強時間を自動で割り出し</li><li>タスクごとに「◯分」の目安つき</li><li>遅れても、残りの日で組み直せる</li></ul></section>
   </div>
   <div class="obdots" id="introDots"><i class="on"></i><i></i><i></i></div>
   <button type="button" class="pri obn" id="introNext">次へ</button>
@@ -513,6 +515,58 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .introtrk section{flex:0 0 100%;scroll-snap-align:center;padding:0 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ie{font-size:72px;margin-bottom:12px}.introtrk h2{font-size:30px;line-height:1.3;margin-bottom:14px}.introtrk p{color:var(--sub);line-height:1.7;margin-bottom:14px}
 .introtrk ul{list-style:none;text-align:left;display:grid;gap:8px;padding:0;font-size:14px;font-weight:700}.introtrk li:before{content:'✓ ';color:var(--indigo)}
+
+/* ---- 紹介スライドのアニメーション（CSSだけ。端末の「動きを減らす」で止まる） ---- */
+@property --n{syntax:'<integer>';initial-value:25;inherits:false}
+.intro:before{content:'';position:absolute;inset:-20% -20% auto -20%;height:60%;background:radial-gradient(closest-side,rgba(123,108,240,.22),transparent);animation:blob 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes blob{from{transform:translate3d(-8%,0,0) scale(1)}to{transform:translate3d(10%,12%,0) scale(1.25)}}
+.introtrk section{opacity:.35;transform:scale(.92);transition:opacity .45s,transform .45s}.introtrk section.act{opacity:1;transform:none}
+.introtrk section>h2,.introtrk section>p,.introtrk section li{opacity:1}
+.act>h2{animation:fup .6s .15s backwards}.act>p{animation:fup .6s .3s backwards}.act li:nth-child(1){animation:fup .5s .5s backwards}.act li:nth-child(2){animation:fup .5s .65s backwards}.act li:nth-child(3){animation:fup .5s .8s backwards}
+@keyframes fup{from{opacity:0;transform:translateY(14px)}}
+.stage{position:relative;width:260px;height:190px;margin:0 auto 14px;display:grid;place-items:center}
+/* 1枚目：タイマーと確認タップ */
+.ring{position:relative;width:150px;height:150px;display:grid;place-items:center}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.rb{fill:none;stroke:rgba(81,72,217,.14);stroke-width:9}.rf{fill:none;stroke:url(#x) var(--indigo);stroke:#5148d9;stroke-width:9;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:80}
+.cnt{font-size:38px;font-weight:900;counter-reset:n var(--n);line-height:1}.cnt:after{content:counter(n) '分'}.ring small{position:absolute;bottom:34px;font-size:11px;color:var(--sub);font-weight:700}
+.lk{position:absolute;left:12px;top:10px;font-size:30px}.tapb{position:absolute;right:-4px;bottom:14px;background:#16a34a;color:#fff;font-weight:900;font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 8px 18px -6px rgba(22,163,74,.6)}
+.act .rf{animation:ringg 6s ease-out infinite}.act .cnt{animation:cntg 6s ease-out infinite}.act .lk{animation:lockk 6s infinite}.act .tapb{animation:popb 6s infinite}
+@keyframes ringg{0%{stroke-dashoffset:327}75%,100%{stroke-dashoffset:80}}@keyframes cntg{0%{--n:0}75%,100%{--n:25}}
+@keyframes lockk{0%{transform:translateY(-14px) scale(1.5);opacity:0}8%{transform:none;opacity:1}12%{transform:rotate(-12deg)}16%{transform:rotate(10deg)}20%,100%{transform:none}}
+@keyframes popb{0%,50%{opacity:0;transform:translateY(16px) scale(.7)}58%{opacity:1;transform:translateY(0) scale(1.12)}64%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
+/* 2枚目：参考書が積み上がって合格へ */
+.scene{perspective:700px;width:100%;height:100%;display:grid;place-items:center}.stack{position:relative;width:150px;height:96px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-36deg);margin-top:30px}
+.bk{position:absolute;inset:0;border-radius:8px;background:var(--c);transform:translateZ(var(--z));box-shadow:6px 6px 0 rgba(0,0,0,.18);display:grid;place-items:center;font-style:normal}.bk b{color:#fff;font-size:15px;transform:rotate(36deg)}
+.leg{position:absolute;left:0;right:0;bottom:-10px;display:flex;gap:6px;justify-content:center}.leg em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--c);padding:3px 9px;border-radius:999px}
+.flag{position:absolute;top:0;left:50%;transform:translateX(-50%);font-weight:900;font-size:16px;background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
+.act .bk{animation:bdrop 7s infinite backwards}.act .bk:nth-child(2){animation-delay:.45s}.act .bk:nth-child(3){animation-delay:.9s}.act .bk:nth-child(4){animation-delay:1.35s}.act .flag{animation:flagg 7s 1.9s infinite backwards}
+@keyframes bdrop{0%{transform:translateZ(calc(var(--z) + 260px));opacity:0}10%{transform:translateZ(var(--z));opacity:1}13%{transform:translateZ(calc(var(--z) + 10px))}16%,90%{transform:translateZ(var(--z));opacity:1}100%{opacity:0}}
+@keyframes flagg{0%{opacity:0;transform:translate(-50%,-16px) scale(.6)}8%{opacity:1;transform:translate(-50%,0) scale(1.1)}12%,88%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0}}
+/* 3枚目：1日が分単位で埋まる */
+.tl{width:100%;display:grid;gap:9px}.tr{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:12px}.tr b{color:var(--sub);font-weight:800;text-align:right}
+.tr u{display:block;height:30px;background:rgba(15,23,42,.05);border-radius:9px;overflow:hidden;text-decoration:none}.tr u i{display:flex;align-items:center;height:100%;width:var(--w);background:var(--c);color:#fff;font-style:normal;font-weight:800;padding-left:10px;white-space:nowrap;border-radius:9px;transform-origin:left}
+.tot{position:absolute;right:0;bottom:-6px;background:var(--indigo);color:#fff;font-weight:900;font-size:13px;padding:6px 14px;border-radius:999px}
+.act .tr u i{animation:fill 7s calc(var(--i)*.5s) infinite backwards}.act .tr b{animation:fade 7s calc(var(--i)*.5s) infinite backwards}.act .tot{animation:totg 7s 2.3s infinite backwards}
+@keyframes fill{0%{transform:scaleX(0)}12%{transform:scaleX(1.04)}15%,90%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}@keyframes fade{0%{opacity:0}8%,90%{opacity:1}100%{opacity:0}}
+@keyframes totg{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1.1)}12%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.intro *,.intro:before{animation:none!important;transition:none!important}.introtrk section{opacity:1;transform:none}}
+
+/* ---- 計画ができた瞬間のアニメーション ---- */
+@property --dn{syntax:'<integer>';initial-value:0;inherits:false}
+.launch{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 90% at 50% 20%,#4b3fd8,#1b1649 70%);color:#fff;display:grid;place-items:center;overflow:hidden;animation:lfade .5s both}
+.launch[hidden]{display:none}@keyframes lfade{from{opacity:0}}
+.lrays{position:absolute;width:160vmax;height:160vmax;left:50%;top:38%;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 8deg,transparent 8deg 20deg);animation:spin 40s linear infinite;-webkit-mask:radial-gradient(closest-side,#000 10%,transparent 70%);mask:radial-gradient(closest-side,#000 10%,transparent 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lparts{position:absolute;inset:0;pointer-events:none}.lparts i{position:absolute;bottom:-20px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:rise var(--t) var(--d) ease-out infinite}
+@keyframes rise{0%{transform:translate3d(0,0,0);opacity:0}15%{opacity:.9}100%{transform:translate3d(var(--dx),-105vh,0);opacity:0}}
+.lin{position:relative;text-align:center;padding:0 28px;max-width:440px}
+.ldays{font-weight:800;font-size:16px;letter-spacing:.08em;color:#c9c3ff;animation:lup .6s .3s backwards}.ldays b{display:inline-block;font-size:64px;line-height:1;margin:0 6px;color:#fff;counter-reset:dn var(--dn);animation:cdn 1.6s .5s ease-out backwards}.ldays b:after{content:counter(dn)}
+@keyframes cdn{from{--dn:0}}
+.lin h1{color:#fff;font-size:34px;line-height:1.35;margin:18px 0 10px}.lin h1 span{display:inline-block;animation:lchar .55s calc(1s + var(--k)*.045s) cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes lchar{from{opacity:0;transform:translateY(24px) scale(.6);filter:blur(6px)}}
+.lin p{font-size:19px;font-weight:800;color:#ffe9a8;margin-bottom:34px;animation:lup .7s 2.3s backwards}.lin .obn{animation:lup .6s 3s backwards,lpulse 2s 3.6s infinite;background:#fff!important;color:#3b2fc9!important}
+@keyframes lup{from{opacity:0;transform:translateY(16px)}}@keyframes lpulse{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.launch,.launch *{animation:none!important}.lparts{display:none}}
 .obq{font-size:17px;min-height:52px;border-radius:999px;padding-inline:18px;margin-bottom:6px}
 .obhits{text-align:left;margin-bottom:10px}
 .obb .rm{position:static;flex:none;margin-left:auto}
@@ -2106,18 +2160,29 @@ function renderOb(){
   if(st===2&&!OB.U){const q=$('#obUq');if(q&&OB.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function obBuild(){OB.pct=0;OB.k=0;const t0=Date.now(),T=2600;const tick=()=>{const r=Math.min(1,(Date.now()-t0)/T);OB.pct=Math.round(r*100);OB.k=Math.min(3,Math.floor(r*3.2));renderOb();if(r<1)setTimeout(tick,60);else setTimeout(obFinish,350)};tick()}
-function introShow(){const t=$('#introTrk'),d=document.querySelectorAll('#introDots i');$('#intro').hidden=false;t.scrollLeft=0;d.forEach((x,i)=>x.classList.toggle('on',i===0));$('#introNext').textContent='次へ'}
+function introAct(i){document.querySelectorAll('#introTrk section').forEach((x,k)=>x.classList.toggle('act',k===i))}
+function introShow(){const t=$('#introTrk'),d=document.querySelectorAll('#introDots i');$('#intro').hidden=false;t.scrollLeft=0;d.forEach((x,i)=>x.classList.toggle('on',i===0));$('#introNext').textContent='次へ';introAct(0)}
 function introEnd(){S.introSeen=true;save();$('#intro').hidden=true}
 (function(){const t=()=>$('#introTrk'),idx=()=>Math.round(t().scrollLeft/t().clientWidth);
-  const upd=()=>{const i=idx();document.querySelectorAll('#introDots i').forEach((x,k)=>x.classList.toggle('on',k===i));$('#introNext').textContent=i>=2?'はじめる':'次へ'};
+  const upd=()=>{const i=idx();introAct(i);document.querySelectorAll('#introDots i').forEach((x,k)=>x.classList.toggle('on',k===i));$('#introNext').textContent=i>=2?'はじめる':'次へ'};
   document.addEventListener('scroll',e=>{if(e.target.id==='introTrk')upd()},true);
   document.addEventListener('click',e=>{if(e.target.id==='introSkip'){introEnd();return}
     if(e.target.id==='introNext'){const i=idx();if(i>=2){introEnd()}else{t().scrollTo({left:(i+1)*t().clientWidth,behavior:'smooth'});setTimeout(upd,350)}}})})();
+const LAUNCH=['ここから、すべてが始まる。','道はもう引けた。あとは、一歩ずつ。','昨日までの自分を、今日から超える。','計画はできた。あとは、やるだけ。'];
+function launchShow(){const days=Math.max(0,Math.round((parse(S.end)-parse(TODAY))/864e5)),sc=(S.school||(S.univ&&S.univ.name)||'志望校').slice(0,14),nm=S.nick?S.nick+'、':'';
+  const line=LAUNCH[Math.floor(Math.random()*LAUNCH.length)];
+  $('#lDays').style.cssText=`--dn:${days}`;
+  $('#lBig').innerHTML=[...`${sc}合格へ。`].map((c,i)=>`<span style="--k:${i}">${esc(c)}</span>`).join('');
+  $('#lLine').textContent=nm+line;
+  const cols=['#ffd166','#ff7a9c','#7be0ff','#b9a8ff','#ffffff'];
+  $('#lparts').innerHTML=[...Array(26)].map(()=>`<i style="--x:${Math.random()*100}%;--s:${4+Math.random()*8}px;--c:${cols[Math.floor(Math.random()*cols.length)]};--t:${4+Math.random()*4}s;--d:${(Math.random()*4).toFixed(2)}s;--dx:${(Math.random()*80-40).toFixed(0)}px"></i>`).join('');
+  $('#launch').hidden=false}
+document.addEventListener('click',e=>{if(e.target.id==='lGo')$('#launch').hidden=true});
 function onboard(re){if(S.onboarded&&!re&&!S.univ&&!S.univAsk){S.univAsk=1;save();re=true}if(S.onboarded&&!re)return;OB.re=!!re;OB.wd=+S.wd||3;OB.we=+S.we||6;OB.nick=S.nick||'';OB.grade=S.grade||'高3';OB.cur=S.cur||1;OB.dev=S.dev?{...S.dev}:{};OB.target=S.target||3;OB.end='';
   OB.sch=S.sch?JSON.parse(JSON.stringify(S.sch)):defSch();OB.dayH=Array.isArray(S.dayH)?S.dayH.slice():null;OB.U=S.univ?{name:S.univ.name,grp:S.univ.grp,fac:S.univ.fac||'',pick:{...(S.univ.pick||{})},ctUse:S.univ.ctUse}:null;if(re)OB.U=null;OB.step=re?2:0;OB.q='';$('#ob').hidden=false;renderOb();if(!re&&!S.onboarded&&!S.introSeen)introShow()}
 function obFinish(){
   obApply();S.onboarded=true;S.done={};save();$('#ob').hidden=true;syncCtl();renderRoute();renderMe();renderPast();
-  S.plan=autoPlan();S.done={};save();renderOut();go('today');toast('合格までの計画ができました')
+  S.plan=autoPlan();S.done={};save();renderOut();go('today');launchShow()
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-rechoose]')){onboard(true);return}
