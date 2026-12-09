@@ -493,6 +493,12 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .sw{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sub);margin:4px 0 6px;cursor:pointer}
 .fr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .rvbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.rvbar i{display:block;height:100%;background:#5148d9;border-radius:3px}.fr.me .rvbar i{background:#ff5a36}.rvx{min-height:36px;width:36px;padding:0;border-radius:50%}
+.lvbox{margin:6px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(81,72,217,.06)}.lvh{font-weight:800;font-size:13px;color:#5148d9;margin-bottom:2px}
+.lvr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.lvh+.lvr{border-top:0}
+.lvr>div{text-align:left}.lvr small{display:block;font-size:12px;color:var(--sub)}.lvr .lvst{color:var(--ink,#222);font-weight:700}.lvdot{width:10px;height:10px;border-radius:50%;background:#c8cbd3}
+.lvr.on .lvdot{background:#ff5a36;animation:lvp 1.6s infinite}.lvr.fin .lvdot{background:#1aa37a}@keyframes lvp{50%{opacity:.35}}
+.lvc{display:flex;gap:4px}.lvc button{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:16px}.lvch{font-size:13px;margin:8px 0 0;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.lvr.on .lvdot{animation:none}}
 .fr small{display:block;color:var(--sub);font-size:12px}.fr.me b{color:#5148d9}
 .rk{font-weight:700;font-size:18px;text-align:center;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ch{min-height:38px;padding:4px 14px;font-size:13px}.ch.on{color:#5148d9;border-color:#5148d9}
@@ -2788,9 +2794,9 @@ function seDraw(){seProg();if(seLocked())$('#ses').hidden=false;const t=taskById
   let body='';
   if(SE.phase==='set')body=`<div class="sesh">何分やる？</div><div class="pq" style="justify-content:center">${[...new Set([t.min,25,50,90].filter(x=>x>=5))].map(m=>`<button type="button" data-sm="${m}" aria-pressed="${mm===m}">${hm(m)}${m===t.min?'（予定）':''}</button>`).join('')}</div>
     <div class="qin"><input type="number" id="sesMin" min="5" max="300" inputmode="numeric" value="${mm}"><button type="button" class="pri" id="sesGo">始める</button></div>
-    <p class="obhint">${isPast(t.b)?'途中のチェックなし。終わったら得点を入れて記録':'途中で1回以上、ランダムな時間に確認タップがあります（写真は使いません）'}・始めると、終わるまでほかの画面には移れません</p><button type="button" class="blklink" data-blk>🔒 ほかのアプリをブロックする設定</button>`;
+    <p class="obhint">${isPast(t.b)?'途中のチェックなし。終わったら得点を入れて記録':'途中で1回以上、ランダムな時間に確認タップがあります（写真は使いません）'}・始めると、終わるまでほかの画面には移れません</p><button type="button" class="blklink" data-blk>🔒 ほかのアプリをブロックする設定</button><button type="button" class="blklink" id="sesAnn">${SE.ann===SE.tid?'✓ 友達に知らせました（もう一度送る）':'📣 友達に「いまから勉強する」と知らせる'}</button>`;
   else if(SE.phase==='final')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh">最後に確認して記録</div><p class="muted">${isPast(t.b)?'得点を入れて、確認タップで記録します':'確認タップで記録します'}</p><button type="button" class="pri obn" id="sesFinShot">✓ 確認して記録する</button>`;
-  else if(SE.phase==='done')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh ok">ゲージ満タン！</div><p class="muted">記録される時間 ${hm(Math.round(cred/60))}・確認成功 ${SE.checks}回</p><button type="button" class="pri obn" id="sesDone">✓ 完了する</button>`;
+  else if(SE.phase==='done')body=`<div class="gg big"><i style="width:100%"></i></div><div class="sesh ok">ゲージ満タン！</div><p class="muted">記録される時間 ${hm(Math.round(cred/60))}・確認成功 ${SE.checks}回</p><button type="button" class="pri obn" id="sesDone">✓ 完了する</button><button type="button" class="blklink" id="sesAnnEnd">📣 やりきったことを友達に知らせる</button>`;
   else body=`<div class="gg big"><i style="width:${Math.min(100,cred/SE.total*100)}%"></i></div><div class="sesh">${SE.phase==='paused'?'一時停止中':'集中しています'}</div><p class="muted">記録中 ${hm(Math.floor(cred/60))}${SE.checks?`・確認成功 ${SE.checks}回`:''}</p>
     <div class="facts"><button type="button" class="pri" id="sesPause">${SE.run?'一時停止':'再開'}</button><button type="button" class="ghost" id="sesStop">終了する</button></div><p class="obhint">計測中はほかの画面に移れません。やめるときは「終了する」を押してください（途中まで保存されます）</p>`;
   $('#sesBody').style.cssText=scv(t.b.s);$('#sesBody').innerHTML=`<div class="flabel"><span class="stag">${esc(t.b.s)}</span> ${esc(t.b.name)}</div><div class="muted" style="font-size:13px">${esc(rangeText(t.b,t.a,t.z))}</div>
@@ -3075,7 +3081,7 @@ function rvRender(){const el=$('#friends');if(!el)return;el.style.display='';
   const rs=Object.entries(S.rivals||{}).map(([id,r])=>({...r,id})),all=[me,...rs].sort((a,b)=>b.w-a.w),top=Math.max(1,...all.map(r=>r.w));
   const ago=d=>{const n=Math.round((parse(TODAY)-parse(d))/864e5);return n<=0?'今日の記録':n===1?'昨日の記録':`${n}日前の記録`};
   const rank=all.findIndex(r=>r.me)+1;
-  el.innerHTML=`<div class="rh"><h3>友達とくらべる</h3><span>${rs.length?`${rank}<small>位 / ${all.length}人（7日間）</small>`:''}</span></div>
+  el.innerHTML=`<div class="rh"><h3>友達とくらべる</h3><span>${rs.length?`${rank}<small>位 / ${all.length}人（7日間）</small>`:''}</span></div>${lvHtml()}
     ${rs.length?all.map((r,i)=>`<div class="fr${r.me?' me':''}"><span class="rk">${i+1}</span><div><b>${esc(r.n)}</b><small>7日 ${hm(r.w)} ・ 連続 ${r.s}日${r.me?'':' ・ '+ago(r.d)}</small><i class="rvbar"><i style="width:${Math.round(r.w/top*100)}%"></i></i></div>
       ${r.me?'':`<button type="button" class="ghost rvx" data-rvx="${esc(r.id)}" aria-label="${esc(r.n)}さんを消す">×</button>`}</div>`).join('')
       :'<p class="muted" style="font-size:14px;margin:4px 0 10px">友達にリンクを送ると、相手のPlanPathにあなたの勉強時間が届きます。相手が送り返すと、ここに並んでくらべられます。</p>'}
@@ -3089,6 +3095,49 @@ document.addEventListener('click',e=>{
     else window.open('https://line.me/R/share?text='+encodeURIComponent(txt),'_blank','noopener');toast('送る文をコピーしました');return}
   const x=e.target.dataset&&e.target.dataset.rvx;if(x&&S.rivals&&S.rivals[x]){if(!confirm(`${S.rivals[x].n}さんを一覧から消しますか？`))return;delete S.rivals[x];save();rvRender()}});
 
+/* ---------- 勉強中リンク（サーバーなし：始める・終わったをLINEで知らせ、友達が見守る） ---------- */
+function lvShare(txt){copyQuiet(txt);
+  if(navigator.share&&/iPhone|iPad|Android/.test(navigator.userAgent)){navigator.share({text:txt}).catch(()=>{})}
+  else window.open('https://line.me/R/share?text='+encodeURIComponent(txt),'_blank','noopener');toast('送る文をコピーしました')}
+const lvUrl=o=>APPURL+'?openExternalBrowser=1&l='+b64e(JSON.stringify(o));
+const lvMe=()=>{S.rid=S.rid||('u'+Math.random().toString(36).slice(2,10));return {v:1,id:S.rid,n:(S.nick||'友達').slice(0,12)}};
+const hmClock=ms=>{const d=new Date(ms);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+function lvStart(){const t=taskById(SE.tid);if(!t)return;const m=Math.round(SE.total/60),o={...lvMe(),k:'s',sb:String(t.b.s||'').slice(0,8),bk:String(t.b.name||'').slice(0,20),st:Date.now(),m};
+  SE.ann=SE.tid;save();lvShare(`いまから${o.sb}「${o.bk}」を${hm(m)}やるよ！（${hmClock(o.st+m*6e4)}まで）\nPlanPathはズルできない計測。開くと残り時間が見えて、一緒に始められる👇\n${lvUrl(o)}`);seDraw()}
+function lvEnd(){const t=taskById(SE.tid);if(!t)return;const m=Math.round(Math.max(0,seEl()-SE.lost)/60),o={...lvMe(),k:'e',sb:String(t.b.s||'').slice(0,8),bk:String(t.b.name||'').slice(0,20),m,c:SE.checks,at:Date.now()};
+  save();lvShare(`${o.sb}「${o.bk}」を${hm(m)}やりきった！（確認タップ${o.c}回成功）\n見守ってくれてありがとう👇\n${lvUrl(o)}`)}
+function lvCheer(id,e){const r=(S.lives||{})[id];if(!r)return;const o={...lvMe(),k:'c',to:id,e,at:Date.now()};save();
+  lvShare(`${r.n}さんへ ${e} 応援を送ります！\n${lvUrl(o)}`)}
+function lvIn(given){let raw=given||'';if(!given){try{raw=new URLSearchParams(location.search).get('l')||''}catch(e){}if(!raw)return;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+  try{const x=JSON.parse(b64d(raw));if(!x||x.v!==1||typeof x.id!=='string'||!['s','e','c'].includes(x.k))throw 0;
+    const n=String(x.n||'友達').slice(0,12),num=(v,mx)=>Math.max(0,Math.min(mx,Math.round(+v||0))),now=Date.now();
+    if(x.id===S.rid){if(given)toast('自分が送ったリンクです');return}
+    if(x.k==='c'){if(x.to!==S.rid){toast('ほかの人あての応援リンクでした');return}
+      const e=['👏','🔥','💪','✨'].includes(x.e)?x.e:'👏',at=num(x.at,now+6e4);
+      S.cheers=(S.cheers||[]).filter(c=>!(c.id===x.id&&c.at===at)).concat({id:x.id,n,e,at}).slice(-20);save();rvRender();setTimeout(()=>toast(`${n}さんから ${e} 応援が届きました！`),given?0:900);return}
+    const old=(S.lives||{})[x.id],at=x.k==='s'?num(x.st,now+6e4):num(x.at,now+6e4);if(old&&old.at>at){if(given)toast('もっと新しい記録が届いています');return}
+    S.lives=S.lives||{};S.lives[x.id]={n,k:x.k,sb:String(x.sb||'').slice(0,8),bk:String(x.bk||'').slice(0,20),m:num(x.m,600),c:num(x.c,99),at};
+    const ks=Object.keys(S.lives);if(ks.length>30)ks.sort((a,b)=>S.lives[a].at-S.lives[b].at).slice(0,ks.length-30).forEach(k=>delete S.lives[k]);
+    save();rvRender();setTimeout(()=>{toast(x.k==='s'?`${n}さんが勉強を始めました。ホームで見守れます`:`${n}さんがやりきりました！ ホームで応援できます`);const f=$('#lvBox');if(f&&!given)f.scrollIntoView({behavior:'smooth',block:'center'})},given?0:1200)}
+  catch(e){if(given)toast('リンクを読み込めませんでした')}}
+function lvHtml(){const now=Date.now(),L=Object.entries(S.lives||{}).map(([id,r])=>({...r,id})).filter(r=>now-r.at<36*36e5).sort((a,b)=>b.at-a.at);
+  const C=(S.cheers||[]).filter(c=>now-c.at<24*36e5);if(!L.length&&!C.length)return '';
+  const row=r=>{const end=r.at+r.m*6e4,left=Math.ceil((end-now)/6e4);let st,cls='';
+    if(r.k==='e'){st=`やりきった！ ${hm(r.m)}・確認タップ${r.c}回成功`;cls=' fin'}
+    else if(left>0){st=`勉強中・あと${hm(left)}（${hmClock(end)}まで）`;cls=' on'}
+    else st=`${hmClock(end)}に終わる予定でした`;
+    return `<div class="lvr${cls}"><i class="lvdot"></i><div><b>${esc(r.n)}</b><small>${esc(r.sb)} ${esc(r.bk)}</small><small class="lvst">${st}</small></div>
+      <div class="lvc">${['👏','🔥','💪'].map(e=>`<button type="button" class="ghost" data-lvc="${esc(r.id)}" data-e="${e}" aria-label="${esc(r.n)}さんに${e}を送る">${e}</button>`).join('')}</div></div>`};
+  return `<div class="lvbox" id="lvBox"><div class="lvh">いま・さっきの友達</div>${L.map(row).join('')}
+    ${L.some(r=>r.k==='s'&&r.at+r.m*6e4>now)?'<button type="button" class="pri" id="lvJoin" style="width:100%;margin-top:8px">一緒に始める（今日のタスクへ）</button>':''}
+    ${C.length?`<p class="lvch">届いた応援：${C.slice(-6).map(c=>`${esc(c.n)}さん${c.e}`).join('　')}</p>`:''}</div>`}
+setInterval(()=>{const b=$('#lvBox');if(b&&!document.hidden)b.outerHTML=lvHtml()||'<div id="lvBox"></div>'},30000);
+document.addEventListener('click',e=>{const id=e.target.id;
+  if(id==='sesAnn'){lvStart();return}
+  if(id==='sesAnnEnd'){lvEnd();return}
+  if(id==='lvJoin'){const t=$('#today');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});toast('今日のタスクの「始める」から一緒にやろう');return}
+  const c=e.target.closest('[data-lvc]');if(c){lvCheer(c.dataset.lvc,c.dataset.e)}});
 /* ---------- カレンダーで知らせる（通知の代わり。サーバーなしで毎日お知らせが来る） ---------- */
 const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 const icsD=d=>d.replace(/-/g,'');
@@ -3118,7 +3167,7 @@ document.addEventListener('click',e=>{
     const f=new File([icsBuild()],'planpath.ics',{type:'text/calendar'}),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download='planpath.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
     toast('カレンダーのファイルを作りました。開いて「すべて追加」を押してください');return}
   if(e.target.id==='rmG'){S.remind={wd:$('#rmWd').value,we:$('#rmWe').value};save();window.open(gcalUrl(),'_blank','noopener')}});
-rvIn();renderRemind();
+rvIn();lvIn();renderRemind();
 /* ---------- 暗記カードを友達に送る（リンクで渡す。サーバーなし） ---------- */
 async function zEnc(str){try{if(window.CompressionStream){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'));const b=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';b.forEach(x=>bin+=String.fromCharCode(x));return 'z'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}}catch(e){}return 'p'+b64e(str)}
 async function zDec(s){const k=s[0],r=s.slice(1);if(k==='p')return b64d(r);const bin=atob(r.replace(/-/g,'+').replace(/_/g,'/')),b=Uint8Array.from(bin,c=>c.charCodeAt(0));
@@ -3135,7 +3184,7 @@ async function fcIn(given){let raw=given||'';if(!given){try{raw=new URLSearchPar
     S.fc=S.fc||{decks:[]};S.fc.decks.push({id:'d'+Date.now().toString(36),name:nm,cards:cs.map(([q,a])=>({id:'c'+Math.random().toString(36).slice(2,9),q:String(q).slice(0,200),a:String(a).slice(0,300),box:0,due:TODAY,n:0}))});
     fcSave();toast(`「${nm}」を追加しました。ホームの暗記カードから始められます`)}catch(e){toast('カードを読み込めませんでした')}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-fcsend]');if(t)fcSend(t.dataset.fcsend);
-  if(e.target.id==='lnkGo'){const v=$('#lnkIn').value.trim(),m=v.match(/[?&]([rd])=([A-Za-z0-9_-]+)/);if(!m){toast('PlanPathのリンクが見つかりません');return}$('#lnkIn').value='';if(m[1]==='r')rvIn(m[2]);else fcIn(m[2])}});
+  if(e.target.id==='lnkGo'){const v=$('#lnkIn').value.trim(),m=v.match(/[?&]([rdl])=([A-Za-z0-9_-]+)/);if(!m){toast('PlanPathのリンクが見つかりません');return}$('#lnkIn').value='';if(m[1]==='r')rvIn(m[2]);else if(m[1]==='l')lvIn(m[2]);else fcIn(m[2])}});
 fcIn();
 autoRebase();
 syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();seRestore();splashRun();
