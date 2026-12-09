@@ -150,6 +150,7 @@ button:disabled{opacity:.5;cursor:wait}
 
     <p class="note" style="margin-top:14px"><button type="button" class="lnk" data-legal="terms">利用規約</button>・<button type="button" class="lnk" data-legal="privacy">プライバシーポリシー</button></p>
   </div>
+  <div class="panel" id="remindP" style="margin-top:18px"></div>
   <div class="panel hsp"><h3>📲 アプリみたいに使う</h3><button type="button" class="pri" id="instBtn" hidden style="width:100%;margin:6px 0 10px">ホーム画面に追加する</button><ol><li>SafariでPlanPathを開く</li><li>下の共有ボタン（□に↑）→「ホーム画面に追加」</li><li>ホーム画面のアイコンから開くと、全画面で使えます</li></ol><button type="button" class="ghost" data-blk style="width:100%;border-radius:999px;min-height:40px">🔒 勉強中にSNSを開けなくする設定</button></div>
 </section>
 <section class="view" id="v-books">
@@ -476,7 +477,7 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .srow .bar{margin:0}.srow b{white-space:nowrap;font-weight:600}
 .addlog{margin-top:12px}.addlog summary{cursor:pointer;color:#5148d9;font-weight:600;font-size:14px;min-height:32px}
 .alrow{display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto;gap:8px;margin-top:8px}
-#revnote .alrow{grid-template-columns:minmax(0,1fr)}
+#revnote .alrow{grid-template-columns:minmax(0,1fr)}#friends .alrow{grid-template-columns:minmax(0,1fr) auto}
 .rv1{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .rt{font-weight:600;overflow-wrap:anywhere}.rm{font-size:12px;color:var(--sub)}
 .rb{display:flex;gap:6px;flex:none}.rb button{min-height:40px;padding:4px 14px;font-size:14px}
@@ -490,6 +491,7 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .rv2.win{background:rgba(81,72,217,.07);border-color:rgba(81,72,217,.35)}
 .sw{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sub);margin:4px 0 6px;cursor:pointer}
 .fr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rvbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.rvbar i{display:block;height:100%;background:#5148d9;border-radius:3px}.fr.me .rvbar i{background:#ff5a36}.rvx{min-height:36px;width:36px;padding:0;border-radius:50%}
 .fr small{display:block;color:var(--sub);font-size:12px}.fr.me b{color:#5148d9}
 .rk{font-weight:700;font-size:18px;text-align:center;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ch{min-height:38px;padding:4px 14px;font-size:13px}.ch.on{color:#5148d9;border-color:#5148d9}
@@ -1771,7 +1773,7 @@ let FC={mode:'home',deck:'',q:[],i:0,flip:false,t0:0,ok:0,seen:0,retry:{}};
 const fcSave=()=>{save();renderFc()};
 function fcDraw(){const b=$('#fcbox'),ds=fcAll();
   if(FC.mode==='home'){b.innerHTML=`<div class="fch"><h2>暗記カード</h2><button type="button" class="ghost" data-fc="close">閉じる</button></div>
-    ${ds.map(d=>`<div class="fcd"><div><b>${esc(d.name)}</b><small>${d.cards.length}枚 ・ 今日 ${fcDue(d).length}枚</small></div><div class="fcb"><button type="button" class="pri" data-fc="study:${d.id}"${fcDue(d).length?'':' disabled'}>はじめる</button><button type="button" class="ghost" data-fc="add:${d.id}">カード追加</button><button type="button" class="ghost" data-fc="del:${d.id}">消す</button></div></div>`).join('')||'<p class="muted">まだありません。下で最初のデッキを作りましょう（例：英単語 ターゲット1200）</p>'}
+    ${ds.map(d=>`<div class="fcd"><div><b>${esc(d.name)}</b><small>${d.cards.length}枚 ・ 今日 ${fcDue(d).length}枚</small></div><div class="fcb"><button type="button" class="pri" data-fc="study:${d.id}"${fcDue(d).length?'':' disabled'}>はじめる</button><button type="button" class="ghost" data-fc="add:${d.id}">カード追加</button><button type="button" class="ghost" data-fcsend="${d.id}">送る</button><button type="button" class="ghost" data-fc="del:${d.id}">消す</button></div></div>`).join('')||'<p class="muted">まだありません。下で最初のデッキを作りましょう（例：英単語 ターゲット1200）</p>'}
     <div style="display:flex;gap:8px;margin-top:14px"><input id="fcName" placeholder="デッキの名前（例：古文単語）" maxlength="20" style="flex:1;margin:0"><button type="button" class="pri" data-fc="newdeck">作る</button></div>
     <p class="note">カードの中身は、この端末の中だけに保存されます。市販の単語帳の中身をそのまま写すのは控え、自分の言葉でまとめましょう。</p>`}
   else if(FC.mode==='add'){const d=ds.find(x=>x.id===FC.deck);b.innerHTML=`<div class="fch"><h2>${esc(d?d.name:'')}にカードを足す</h2><button type="button" class="ghost" data-fc="home">もどる</button></div>
@@ -1913,7 +1915,7 @@ async function frWrite(){if(!db||!uid||!S.share||frWriting)return;const d=myFrie
 function frListen(){if(!db||frUnsub)return;try{frUnsub=db.collection('friends').onSnapshot(q=>{frDocs=q.docs.map(d=>({id:d.id,...d.data()}));renderFriends()},()=>{frUnsub=null})}catch(e){}}
 async function renderFriends(){
   const el=$('#friends');if(!el)return;
-  if(!db||!uid){el.innerHTML='';el.style.display='none';return}
+  if(!db||!uid){rvRender();return}
   el.style.display='';
   const rows=frDocs.map(d=>({...d,t:d.date===TODAY?d.today||0:0})).sort((a,b)=>(b.week||0)-(a.week||0));
   let names={};try{names=U&&rows.length?await U.profiles(rows.map(r=>r.id)):{}}catch(e){}
@@ -3039,6 +3041,85 @@ document.addEventListener('click',e=>{const jb=e.target.closest('[data-mkj]');if
     if(!Object.keys(dev).length){toast('偏差値を1つ以上入れてください');return}const date=okDate($('#mkD').value)?$('#mkD').value:TODAY;
     const mv=$('#mkN').value;if(!mv){toast('模試を選んでください');return}const mname=mv==='__other'?($('#mkN2').value.trim()||'模試'):mv;
     S.mock=(S.mock||[]).concat({id:'k'+Date.now().toString(36),name:mname.slice(0,24),date,dev,sc,j:$('#mkJ').dataset.v||''});save();renderMock();toast('模試の結果を記録しました。下の「計画に使う」で計画を見直せます')}});
+/* ---------- 友達とくらべる（サーバーなし：リンクで記録を送り合う） ---------- */
+const APPURL='https://kaker20080713-afk.github.io/planpath/';
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function rvMine(){S.rid=S.rid||('u'+Math.random().toString(36).slice(2,10));return {v:1,id:S.rid,n:(S.nick||'友達').slice(0,12),w:wk(),t:dayMin(TODAY),s:streak(X.days),d:TODAY}}
+function rvIn(given){let raw=given||'';if(!given){try{raw=new URLSearchParams(location.search).get('r')||''}catch(e){}if(!raw)return;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+  try{const x=JSON.parse(b64d(raw));if(!x||x.v!==1||typeof x.id!=='string'||x.id===S.rid||!okDate(x.d))return;
+    S.rivals=S.rivals||{};const old=S.rivals[x.id];if(old&&old.d>x.d)return;
+    S.rivals[x.id]={n:String(x.n||'友達').slice(0,12),w:Math.max(0,Math.min(7*24*60,+x.w||0)),t:Math.max(0,Math.min(1440,+x.t||0)),s:Math.max(0,Math.min(9999,+x.s||0)),d:x.d};
+    const ks=Object.keys(S.rivals);if(ks.length>30)ks.sort((a,b)=>S.rivals[a].d<S.rivals[b].d?-1:1).slice(0,ks.length-30).forEach(k=>delete S.rivals[k]);
+    save();if(given)rvRender();setTimeout(()=>toast(`${S.rivals[x.id].n}さんの記録が届きました。ホームの「友達とくらべる」に並びます`),given?0:900)}catch(e){if(given)toast('リンクを読み込めませんでした')}}
+function rvRender(){const el=$('#friends');if(!el)return;el.style.display='';
+  const me={me:1,n:'あなた',w:wk(),t:dayMin(TODAY),s:streak(X.days),d:TODAY};
+  const rs=Object.entries(S.rivals||{}).map(([id,r])=>({...r,id})),all=[me,...rs].sort((a,b)=>b.w-a.w),top=Math.max(1,...all.map(r=>r.w));
+  const ago=d=>{const n=Math.round((parse(TODAY)-parse(d))/864e5);return n<=0?'今日の記録':n===1?'昨日の記録':`${n}日前の記録`};
+  const rank=all.findIndex(r=>r.me)+1;
+  el.innerHTML=`<div class="rh"><h3>友達とくらべる</h3><span>${rs.length?`${rank}<small>位 / ${all.length}人（7日間）</small>`:''}</span></div>
+    ${rs.length?all.map((r,i)=>`<div class="fr${r.me?' me':''}"><span class="rk">${i+1}</span><div><b>${esc(r.n)}</b><small>7日 ${hm(r.w)} ・ 連続 ${r.s}日${r.me?'':' ・ '+ago(r.d)}</small><i class="rvbar"><i style="width:${Math.round(r.w/top*100)}%"></i></i></div>
+      ${r.me?'':`<button type="button" class="ghost rvx" data-rvx="${esc(r.id)}" aria-label="${esc(r.n)}さんを消す">×</button>`}</div>`).join('')
+      :'<p class="muted" style="font-size:14px;margin:4px 0 10px">友達にリンクを送ると、相手のPlanPathにあなたの勉強時間が届きます。相手が送り返すと、ここに並んでくらべられます。</p>'}
+    <button type="button" class="pri" id="rvSend" style="width:100%;margin-top:10px">${rs.length?'今の記録をLINEで送る':'LINEで友達を誘う'}</button>
+    <p class="note">送るのはニックネームと勉強時間・連続日数だけです。記録は送った時点のもので、相手がまた送ると新しくなります。</p>
+    <details class="addlog"><summary>届いたリンクを貼りつける</summary><div class="alrow"><input id="lnkIn" placeholder="LINEで届いたリンク（暗記カードも可）" autocomplete="off"><button type="button" class="pri" id="lnkGo">読み込む</button></div><p class="note">ホーム画面のPlanPathで使っている人は、LINEで届いたリンクを長押しでコピーして、ここに貼ってください。</p></details>`}
+document.addEventListener('click',e=>{
+  if(e.target.id==='rvSend'){const m=rvMine();save();const u=APPURL+'?openExternalBrowser=1&r='+b64e(JSON.stringify(m));
+    const txt=`PlanPathで7日間に${hm(m.w)}勉強したよ（連続${m.s}日）。このリンクから開くと、くらべられる！\n${u}`;copyQuiet(txt);
+    if(navigator.share&&/iPhone|iPad|Android/.test(navigator.userAgent)){navigator.share({text:txt}).catch(()=>{})}
+    else window.open('https://line.me/R/share?text='+encodeURIComponent(txt),'_blank','noopener');toast('送る文をコピーしました');return}
+  const x=e.target.dataset&&e.target.dataset.rvx;if(x&&S.rivals&&S.rivals[x]){if(!confirm(`${S.rivals[x].n}さんを一覧から消しますか？`))return;delete S.rivals[x];save();rvRender()}});
+
+/* ---------- カレンダーで知らせる（通知の代わり。サーバーなしで毎日お知らせが来る） ---------- */
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+const icsD=d=>d.replace(/-/g,'');
+function icsBuild(){const R=S.remind||{wd:'19:00',we:'10:00'},end=okDate(S.end)?S.end:ymd(addD(new Date(),180)),st=TODAY,stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const sc=S.school||(S.univ&&S.univ.name)||'志望校',L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PlanPath//JA','CALSCALE:GREGORIAN','X-WR-CALNAME:PlanPath'];
+  const ev=(uid,lines)=>L.push('BEGIN:VEVENT','UID:'+uid+'@planpath','DTSTAMP:'+stamp,...lines,'END:VEVENT');
+  const al=(tr,txt)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(txt),'TRIGGER:'+tr,'END:VALARM'];
+  const daily=(k,tm,days)=>{if(!tm)return;const [h,m]=tm.split(':'),ok=k==='we'?[0,6]:[1,2,3,4,5];let d0=parse(st);while(!ok.includes(d0.getDay()))d0=addD(d0,1);ev('pp-'+k+'-'+(S.rid||'x'),['DTSTART:'+icsD(ymd(d0))+'T'+h+m+'00','DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY='+days+';UNTIL='+icsD(end)+'T235959',
+    'SUMMARY:'+icsEsc('📚 PlanPath 今日の勉強'),'DESCRIPTION:'+icsEsc('今日やることを開く: '+APPURL+'#today'),'URL:'+APPURL+'#today',...al('PT0M','PlanPathで今日やることを確認しよう')])};
+  daily('wd',R.wd,'MO,TU,WE,TH,FR');daily('we',R.we,'SA,SU');
+  const allday=(k,d,name)=>{const n=ymd(addD(parse(d),1));ev('pp-'+k+'-'+d,['DTSTART;VALUE=DATE:'+icsD(d),'DTEND;VALUE=DATE:'+icsD(n),'SUMMARY:'+icsEsc(name),...al('-P7D',name+'まであと1週間'),...al('-PT15H',name+'は明日')])};
+  if(Object.values((S.ct||{}).parts||{}).some(p=>p&&p.on)&&ctDate()>=TODAY)allday('ct',ctDate(),'🎯 共通テスト');
+  if(okDate(S.end)&&S.end>=TODAY)allday('end',S.end,'🎯 本番：'+sc);
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+function gcalUrl(){const R=S.remind||{wd:'19:00',we:'10:00'},tm=(R.wd||R.we||'19:00').replace(':',''),end=okDate(S.end)?S.end:ymd(addD(new Date(),180));
+  const t2=String(+tm.slice(0,2)*60+ +tm.slice(2)+15),hh=String(Math.floor(t2/60)).padStart(2,'0'),mm=String(t2%60).padStart(2,'0');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('📚 PlanPath 今日の勉強')+'&dates='+icsD(TODAY)+'T'+tm+'00/'+icsD(TODAY)+'T'+hh+mm+'00&recur='+encodeURIComponent('RRULE:FREQ=DAILY;UNTIL='+icsD(end))+'&details='+encodeURIComponent('今日やることを開く: '+APPURL+'#today')}
+function renderRemind(){const el=$('#remindP');if(!el)return;const R=S.remind||{wd:'19:00',we:'10:00'};
+  el.innerHTML=`<h2>⏰ 毎日のお知らせ</h2><p class="note" style="margin-top:0">スマホのカレンダーに「勉強の時間」の予定を入れて、決まった時間にお知らせが来るようにします。共通テストと本番の1週間前・前日にもお知らせします。アカウント登録はいりません。</p>
+   <div class="row"><label class="f">平日<input type="time" id="rmWd" value="${esc(R.wd)}"></label><label class="f">土日<input type="time" id="rmWe" value="${esc(R.we)}"></label></div>
+   <button type="button" class="pri" id="rmIcs" style="width:100%;margin-top:12px">カレンダーに追加（iPhone・PC）</button>
+   <button type="button" id="rmG" style="width:100%;margin-top:8px">Googleカレンダーに追加（Android）</button>
+   <p class="note">試験日や時間を変えたら、もう一度追加してください（前の予定は、カレンダーで「PlanPath」を消せます）。</p>`}
+document.addEventListener('change',e=>{if(e.target.id!=='rmWd'&&e.target.id!=='rmWe')return;S.remind={wd:$('#rmWd').value,we:$('#rmWe').value};save()});
+document.addEventListener('click',e=>{
+  if(e.target.id==='rmIcs'){S.remind={wd:$('#rmWd').value,we:$('#rmWe').value};S.rid=S.rid||('u'+Math.random().toString(36).slice(2,10));save();
+    const f=new File([icsBuild()],'planpath.ics',{type:'text/calendar'}),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download='planpath.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    toast('カレンダーのファイルを作りました。開いて「すべて追加」を押してください');return}
+  if(e.target.id==='rmG'){S.remind={wd:$('#rmWd').value,we:$('#rmWe').value};save();window.open(gcalUrl(),'_blank','noopener')}});
+rvIn();renderRemind();
+/* ---------- 暗記カードを友達に送る（リンクで渡す。サーバーなし） ---------- */
+async function zEnc(str){try{if(window.CompressionStream){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'));const b=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';b.forEach(x=>bin+=String.fromCharCode(x));return 'z'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}}catch(e){}return 'p'+b64e(str)}
+async function zDec(s){const k=s[0],r=s.slice(1);if(k==='p')return b64d(r);const bin=atob(r.replace(/-/g,'+').replace(/_/g,'/')),b=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const ds=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).text()}
+async function fcSend(id){const d=fcAll().find(x=>x.id===id);if(!d||!d.cards.length){toast('カードがありません');return}
+  const cs=d.cards.slice(0,300).map(c=>[c.q,c.a]),u=APPURL+'?openExternalBrowser=1&d='+await zEnc(JSON.stringify({v:1,n:d.name,c:cs}));
+  if(u.length>12000){toast('カードが多すぎて送れません。デッキを分けてください');return}
+  const txt=`PlanPathの暗記カード「${d.name}」（${cs.length}枚）を送るね。このリンクから開くと、そのまま使えます。\n${u}`;copyQuiet(txt);
+  if(navigator.share&&/iPhone|iPad|Android/.test(navigator.userAgent)){navigator.share({text:txt}).catch(()=>{})}else window.open('https://line.me/R/share?text='+encodeURIComponent(txt),'_blank','noopener');toast('送る文をコピーしました')}
+async function fcIn(given){let raw=given||'';if(!given){try{raw=new URLSearchParams(location.search).get('d')||''}catch(e){}if(!raw)return;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+  try{const x=JSON.parse(await zDec(raw));if(!x||x.v!==1||!Array.isArray(x.c))throw 0;const cs=x.c.filter(p=>Array.isArray(p)&&p[0]&&p[1]).slice(0,300),nm=String(x.n||'もらったカード').slice(0,20);
+    if(!cs.length)throw 0;if(!confirm(`暗記カード「${nm}」（${cs.length}枚）が届きました。あなたのPlanPathに追加しますか？`))return;
+    S.fc=S.fc||{decks:[]};S.fc.decks.push({id:'d'+Date.now().toString(36),name:nm,cards:cs.map(([q,a])=>({id:'c'+Math.random().toString(36).slice(2,9),q:String(q).slice(0,200),a:String(a).slice(0,300),box:0,due:TODAY,n:0}))});
+    fcSave();toast(`「${nm}」を追加しました。ホームの暗記カードから始められます`)}catch(e){toast('カードを読み込めませんでした')}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fcsend]');if(t)fcSend(t.dataset.fcsend);
+  if(e.target.id==='lnkGo'){const v=$('#lnkIn').value.trim(),m=v.match(/[?&]([rd])=([A-Za-z0-9_-]+)/);if(!m){toast('PlanPathのリンクが見つかりません');return}$('#lnkIn').value='';if(m[1]==='r')rvIn(m[2]);else fcIn(m[2])}});
+fcIn();
 autoRebase();
 syncCtl();renderRoute();renderOut();renderMe();renderPast();renderMock();show();onboard();seRestore();splashRun();
 connect();

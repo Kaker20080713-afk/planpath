@@ -1,7 +1,7 @@
 // PlanPath: すぐ開いて、オフラインでも使えるようにする
 // ・アプリ本体：保存してあるものをすぐ出し、裏で新しい版を取りにいく（次に開いたとき新しい版）
 // ・文字の形（フォント）：一度取ったらずっと使う（中身が変わらないため）
-const C='planpath-v27',FONT='planpath-fonts-v1';
+const C='planpath-v28',FONT='planpath-fonts-v1';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==FONT).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
