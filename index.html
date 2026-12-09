@@ -15,9 +15,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="PlanPath｜受験勉強の計画アプリ">
 <meta property="og:description" content="参考書と試験日を入れるだけで、毎日やることが決まる。">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:image" content="https://kaker20080713-afk.github.io/planpath/icon-512.png">
+<meta property="og:url" content="https://kaker20080713-afk.github.io/planpath/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<!-- 文字の形（丸ゴシック）は後から読み込む。読み込み前も端末の文字ですぐ表示する -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&amp;display=swap"></noscript>
 <style>
 /* VOICE: 黒地にキリッと。自分との約束を毎日守る、自己啓発アプリの緊張感。
    IDEA: 大学ノートの藍色の表紙と、参考書を順に並べた「ルート表」。
@@ -587,6 +593,7 @@ body[data-v=today] .focusbtn{display:inline-flex}
 @keyframes runi{from{opacity:0;transform:translateY(14px) scale(.4)}}@keyframes rwave{to{transform:scaleX(.7)}}
 .launch .roadsvg{--rs:rgba(255,255,255,.2);--rd:rgba(255,255,255,.8);--bld:#fff}
 .lroad{position:absolute;left:50%;bottom:0;width:min(250px,62vw);transform:translateX(-50%);opacity:.95}
+.upbar{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1d1b3a;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.upbar button{min-height:38px;border:0;background:#fff;color:#1d1b3a;border-radius:10px;padding:6px 14px}
 .splash{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;transition:opacity .5s}.splash[hidden]{display:none}.splash.out{opacity:0;pointer-events:none}
 .splash .sin{width:min(340px,86vw);text-align:center}.splash .sname{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-top:6px;animation:fup .7s 2.6s backwards}.splash .sname em{font-style:normal;font-weight:900;color:var(--indigo)}
 .splash .stag{color:var(--sub);font-weight:700;font-size:14px;margin-top:6px;animation:fup .7s 3s backwards}
@@ -2442,7 +2449,7 @@ function renderOb(){
   if(st===2&&!OB.U){const q=$('#obUq');if(q&&OB.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function obBuild(){OB.pct=0;OB.k=0;const t0=Date.now(),T=2600;const tick=()=>{const r=Math.min(1,(Date.now()-t0)/T);OB.pct=Math.round(r*100);OB.k=Math.min(3,Math.floor(r*3.2));renderOb();if(r<1)setTimeout(tick,60);else setTimeout(obFinish,350)};tick()}
-function splashRun(){let seen=false;try{seen=sessionStorage.getItem('pp.splash')}catch(e){}if(seen)return;try{sessionStorage.setItem('pp.splash','1')}catch(e){}
+function splashRun(){let seen=false;try{seen=sessionStorage.getItem('pp.splash')||localStorage.getItem('pp.splashDay')===TODAY}catch(e){}if(seen)return;try{sessionStorage.setItem('pp.splash','1');localStorage.setItem('pp.splashDay',TODAY)}catch(e){}
   const sp=$('#splash');$('#splashRoad').innerHTML=roadSVG();sp.hidden=false;sp.classList.remove('out');
   const end=()=>{sp.classList.add('out');setTimeout(()=>{sp.hidden=true},520)};const tm=setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?1200:4000);
   sp.onclick=()=>{clearTimeout(tm);end()}}
@@ -3066,7 +3073,11 @@ function webExtras(){
   let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#instBtn').hidden=false});
   $('#instBtn').onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('#instBtn').hidden=true};
   // オフライン対応（ウェブサイトとして開いたときだけ）
-  if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){const sw=navigator.serviceWorker,had=!!sw.controller;
+    sw.register('sw.js',{updateViaCache:'none'}).then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+    // 新しい版が届いたら、下にお知らせを出す（押すと開き直す）
+    sw.addEventListener('controllerchange',()=>{if(!had||$('#upBar'))return;const b=document.createElement('div');b.id='upBar';b.className='upbar';
+      b.innerHTML='<span>新しい版が届きました</span><button type="button">開き直す</button>';b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b)})}
 }
 webExtras();
 </script>
