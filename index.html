@@ -211,6 +211,7 @@ button:disabled{opacity:.5;cursor:wait}
 </section>
 <section class="view" id="v-rec">
   <h2 style="margin:4px 0 12px">記録</h2>
+  <div class="panel rep" id="wkrev"></div>
   <div class="panel rep" id="report"></div>
   <div class="panel rep" id="blk"></div>
   <div class="panel rep" id="heat"></div>
@@ -619,6 +620,9 @@ body[data-v=today] .focusbtn{display:inline-flex}
 @media(max-width:420px){#blk .bkw{flex-direction:column;align-items:stretch}.bkg{width:100%}}
 @media(prefers-reduced-motion:reduce){.bkg i.nw{animation:none}}
 /* ---- 暗記カード・学習ヒートマップ ---- */
+.wkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.wkg div{background:#f6f5fa;border-radius:14px;padding:8px 10px}.wkg small{display:block;color:var(--sub);font-size:11px}.wkg b{font-size:17px}
+.wkb{display:grid;grid-template-columns:56px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:13px;font-weight:700}.wkb u{display:block;height:12px;background:rgba(15,23,42,.07);border-radius:6px;overflow:hidden;text-decoration:none}.wkb u i{display:block;height:100%;background:var(--sc,var(--indigo));border-radius:6px}.wkb em{font-style:normal;color:var(--sub);text-align:right;font-size:12px}
+.wkm{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#eef2ff;font-weight:700;line-height:1.6;font-size:14px}
 .fcov{position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:20px 16px 40px}.fcov[hidden]{display:none}.fcbox{max-width:520px;margin:0 auto}
 .fch{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.fch h2{font-size:22px}
 .fcd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.fcd b{font-size:16px}.fcd small{color:var(--sub);display:block}
@@ -1639,7 +1643,7 @@ function renderOut(){
   $('#stats').innerHTML=`<div><small class="c1">連続達成</small><b>${streak(X.days)}<i>日</i></b></div>
     <div class="mid"><small class="c2">今日の勉強</small><b class="${tAll?(fm>=tAll?'ok':'ng'):''}">${fm>=60?`${Math.floor(fm/60)}<i>時間</i>${fm%60?`${fm%60}<i>分</i>`:''}`:`${fm}<i>分</i>`}</b><em class="goalt">目標 ${tAll?hm(tAll):'なし'}</em></div>
     <div><small class="c3">${S.school?esc(S.school.length>8?S.school.slice(0,8)+"…":S.school):"試験"}まで</small><b>${left}<i>日</i></b></div>`;
-  renderReport();renderAch();renderRev();renderFc();renderHeat();renderBlk();renderRival();renderFriends();if(S.share)frSync();
+  renderWeekRev();renderReport();renderAch();renderRev();renderFc();renderHeat();renderBlk();renderRival();renderFriends();if(S.share)frSync();
   $('#substat').textContent=`勉強日の平均 ${hm(avg)} ・ 参考書 ${X.items.length}冊`;
   renderMe();
   const over=X.days.filter(p=>{const m=p.tasks.reduce((s,t)=>s+t.min,0);return m>hrs(parse(p.date))*60*1.2&&m>30}).length;
@@ -1866,6 +1870,19 @@ function renderBlk(){const el=$('#blk');if(!el)return;const st=bkState(),pic=st.
    <p class="bkrule">勉強した日は 2ブロック＋30分ごとに1ブロック（1日最大8）。1時間なら${dayGet}ブロック。記録はこの端末の中だけに保存されます。</p>`;
   if(S.blkSeen!==st.tot){const done=S.blkSeen!=null&&bkState().idx>bkIdxOf(S.blkSeen);S.blkSeen=st.tot;saveLocal();if(done)setTimeout(()=>toast(`🎉 ブロック絵が完成！ 次は「${BKP[st.idx%BKP.length].n}」`),400)}}
 function bkIdxOf(tot){let left=tot,i=0;const sz=BKP.map(p=>bkCells(p).length);while(left>=sz[i%BKP.length]){left-=sz[i%BKP.length];i++}return i}
+
+/* ---------- 週ごとのふりかえり（直近7日と、その前の7日を比べる） ---------- */
+function renderWeekRev(){const el=$('#wkrev');if(!el)return;const T=parse(TODAY),day=i=>ymd(addD(T,-i)),sum=(a,b)=>{let t=0;for(let i=a;i<=b;i++)t+=dayMin(day(i));return t};
+  const cur=sum(0,6),prev=sum(7,13);if(!cur&&!prev){el.innerHTML=`<div class="rh"><h3>今週のふりかえり</h3></div><p class="muted" style="font-size:14px;margin:4px 0 0">勉強を記録すると、ここに1週間のまとめと来週へのひとことが出ます</p>`;return}
+  const bySub={};let act=0,best=['',0];for(let i=0;i<7;i++){const k=day(i),m=dayMin(k);if(m>0)act++;if(m>best[1])best=[k,m];Object.entries((S.log||{})[k]||{}).forEach(([id,v])=>{const b=bookById(id),sb=b?b.s:'その他';bySub[sb]=(bySub[sb]||0)+v})}
+  let plan=0,done=0;(X.days||[]).forEach(d=>{if(d.date<=TODAY&&d.date>=day(6)){d.tasks.forEach(t=>{plan++;if(S.done[t.id])done++})}});
+  const rate=plan?Math.round(done/plan*100):null,diff=cur-prev,subs=Object.entries(bySub).sort((a,b)=>b[1]-a[1]).slice(0,4),mx=subs.length?subs[0][1]:1;
+  const msg=rate!=null&&rate<60?'予定をこなせていない日が多めです。計画タブの「遅れを反映して組み直す」で、いまの自分に合うノルマに直しましょう。':act<4?'勉強した日が少なめです。まずは毎日5分だけでも机に向かうと、続けやすくなります。':rate!=null&&rate>=90?'予定どおり進められています。この調子で。余裕があれば、過去問を少し早めてもよいです。':diff<0?'先週より少し減りました。短い時間でも毎日つなげましょう。':'いいペースです。来週も同じリズムで続けましょう。';
+  el.innerHTML=`<div class="rh"><h3>今週のふりかえり</h3><span>${hm(cur)}<small> / 7日</small></span></div>
+   <div class="wkg"><div><small>先週との差</small><b>${diff>0?`<i class="up">▲${hm(diff)}</i>`:diff<0?`<i class="dn">▼${hm(-diff)}</i>`:'<i class="eq">±0</i>'}</b></div><div><small>勉強した日</small><b>${act}日</b></div><div><small>予定の達成</small><b>${rate==null?'—':rate+'%'}</b></div></div>
+   ${subs.map(([sb,m])=>`<div class="wkb" style="${scv(sb)}"><span>${esc(sb)}</span><u><i style="width:${Math.max(4,m/mx*100)}%"></i></u><em>${hm(m)}</em></div>`).join('')}
+   ${best[1]?`<p class="note" style="margin:8px 0 0">いちばん勉強した日：${fmtD(best[0])}（${hm(best[1])}）</p>`:''}
+   <p class="wkm">${msg}</p>`}
 /* ---------- 勉強した日のヒートマップ（直近15週間） ---------- */
 function renderHeat(){const el=$('#heat');if(!el)return;const W15=15,end=parse(TODAY),dow=(end.getDay()+6)%7,start=addD(end,-(W15*7-1)-0);const cells=[];let days=0,best=0,run=0,tot=0;
   const first=addD(end,-dow-(W15-1)*7);
@@ -1882,7 +1899,7 @@ function renderRev(){
     <div class="rb"><button type="button" data-ok>できた</button><button type="button" data-ng class="ghost">まだ</button></div></div>`;
   $('#revnote').innerHTML=`<div class="rh"><h3>復習ノート</h3><span>${due.length}<small>問 今日</small></span></div>
     ${due.length?due.map(item).join(''):'<p class="muted" style="font-size:14px;margin:4px 0 0">今日の復習なし</p>'}
-    <p class="muted" style="font-size:13px;margin:10px 0 0">待機中 ${wait.length}問 ・ 卒業 ${fin}問</p>
+    ${wait.length||fin?`<p class="muted" style="font-size:13px;margin:10px 0 0">待機中 ${wait.length}問 ・ 卒業 ${fin}問</p>`:''}
     <details class="addlog"><summary>間違えた問題を追加</summary><div class="alrow"><input id="rText" placeholder="例：青チャート 例題52 判別式の符号"><select id="rBook"><option value="">参考書（任意）</option>${bookOpts().replace('<option value="other">その他の勉強</option>','')}</select><button type="button" class="pri" id="rAdd">追加</button></div></details>`;
 }
 document.addEventListener('click',e=>{
