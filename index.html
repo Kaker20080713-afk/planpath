@@ -58,7 +58,7 @@ button:disabled{opacity:.5;cursor:wait}
 .goalrow input::placeholder{color:var(--sub);font-weight:500}
 </style>
 <header class="band cover"><div class="wrap" style="max-width:780px">
-  <div class="top"><span class="brand"><svg viewBox="0 0 24 24"><path d="M5 20C9 20 5 14 11 13S19 9 17 5" fill="none" stroke="#5148d9" stroke-width="3.4" stroke-linecap="round"/><circle cx="18" cy="4.6" r="2.6" fill="#f0b429"/></svg>Plan<em>Path</em></span><div class="me" id="me"><span>読み込み中…</span></div></div>
+  <div class="top"><span class="brand"><svg viewBox="0 0 24 24"><path d="M5 20C9 20 5 14 11 13S18 10 15.6 8.4" fill="none" stroke="#5148d9" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.6" cy="4" r="2.6" fill="#f0b429"/></svg>Plan<em>Path</em></span><div class="me" id="me"><span>読み込み中…</span></div></div>
 </div></header>
 
 <style>
@@ -595,7 +595,7 @@ body[data-v=today] .focusbtn{display:inline-flex}
 .roadsvg .rm path{fill:none;stroke:#fff;stroke-width:40;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:rdraw 2.4s .2s cubic-bezier(.45,.05,.4,1) forwards}
 .roadsvg .rs{fill:none;stroke:var(--rs);stroke-width:26;stroke-linecap:round}.roadsvg .rc{fill:none;stroke:var(--rd);stroke-width:2.5;stroke-dasharray:7 9;stroke-linecap:round}
 .roadsvg .fp{fill:none;stroke:var(--bld);opacity:.55;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 14}
-.roadsvg .wk{offset-path:path('M36 208 C 120 204 50 164 120 154 S 244 146 192 124 S 204 104 226 98');offset-rotate:0deg;animation:rwalk 2.4s .2s cubic-bezier(.45,.05,.4,1) both;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.roadsvg .wk{offset-path:path('M36 208 C 120 204 50 164 120 154 S 244 146 192 124 S 206 114 226 110');offset-rotate:0deg;animation:rwalk 2.4s .2s cubic-bezier(.45,.05,.4,1) both;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .roadsvg .uni{transform-box:fill-box;transform-origin:50% 100%;animation:runi .7s 2.5s cubic-bezier(.2,1.5,.4,1) backwards}
 .roadsvg .flg{transform-box:fill-box;transform-origin:0 50%;animation:rwave 1.6s 3.2s ease-in-out infinite alternate}
 @keyframes rdraw{to{stroke-dashoffset:0}}@keyframes rwalk{from{offset-distance:0%}to{offset-distance:100%}}
@@ -2488,7 +2488,7 @@ function introEnd(){S.introSeen=true;save();$('#intro').hidden=true}
   document.addEventListener('scroll',e=>{if(e.target.id==='introTrk')upd()},true);
   document.addEventListener('click',e=>{if(e.target.id==='introSkip'){introEnd();return}
     if(e.target.id==='introNext'){const i=idx();if(i>=2){introEnd()}else{t().scrollTo({left:(i+1)*t().clientWidth,behavior:'smooth'});setTimeout(upd,350)}}})})();
-const ROAD_D='M36 208 C 120 204 50 164 120 154 S 244 146 192 124 S 204 104 226 98';
+const ROAD_D='M36 208 C 120 204 50 164 120 154 S 244 146 192 124 S 206 114 226 110';
 let roadN=0;
 function roadSVG(){const id='rm'+(++roadN);
   return `<svg class="roadsvg" viewBox="0 0 280 230" aria-hidden="true"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="320" height="270" class="rm"><path d="${ROAD_D}" pathLength="1"/></mask></defs>
