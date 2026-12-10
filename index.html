@@ -2285,12 +2285,23 @@ const AB={英:'英語',数:'数学',国:'国語'};
 // spec "英,数,地歴2" → {fixed:[英語,数学], groups:[{k:'地歴',n:2}]}
 function specParse(sp){const fixed=[],groups=[];String(sp||'').split(',').filter(Boolean).forEach(t=>{if(AB[t])fixed.push(AB[t]);else{const m=t.match(/^(\D+)(\d)$/);if(m)groups.push({k:m[1],n:+m[2]})}});return {fixed,groups}}
 const univFind=n=>UNIV.find(u=>u[0]===n);
+// 学部・方式ごとの科目（河合塾Kei-Netの科目ページから）："英国(日世)1" = 英語・国語は必須、日本史か世界史から1つ
+const SPK={英:'英語',数:'数学',国:'国語',物:'物理',化:'化学',生:'生物',学:'地学',基:'理科基礎',日:'日本史',世:'世界史',地:'地理',政:'政治経済',倫:'倫理',情:'情報'};
+function sp2(s){const fixed=[],groups=[];String(s||'').replace(/\(([^)]*)\)(\d)/g,(m,a,n)=>{groups.push({pool:[...a].map(c=>SPK[c]).filter(Boolean),n:+n});return ''}).split('').forEach(c=>{if(SPK[c]&&!fixed.includes(SPK[c]))fixed.push(SPK[c])});
+  groups.forEach(g=>{g.pool=g.pool.filter(x=>!fixed.includes(x));g.n=Math.min(g.n,g.pool.length)});return {fixed,groups:groups.filter(g=>g.n>0)}}
+// 選ぶ科目のはじめの候補：理系なら理科・数学、文系なら社会・国語を先に
+const spPref=(U,pool)=>{const R=U.grp==='理系',o=R?['数学','物理','化学','生物','地学','理科基礎','英語','国語','地理','政治経済','倫理','日本史','世界史','情報']:['英語','国語','日本史','世界史','地理','政治経済','倫理','数学','理科基礎','生物','化学','物理','地学','情報'];return pool.slice().sort((a,b)=>o.indexOf(a)-o.indexOf(b))};
+function spGroups(U){const out=[];[['sn',U.sn],['sc',U.sc]].forEach(([k,s])=>{sp2(s).groups.forEach((g,i)=>{const key=k+i,cur=((U.pick||{})[key]||spPref(U,g.pool).slice(0,g.n)).filter(x=>g.pool.includes(x)).slice(0,g.n);out.push({key,ct:k==='sc',pool:g.pool,n:g.n,cur})})});return out}
+const hasSp=U=>U&&(typeof U.sn==='string'||typeof U.sc==='string')&&!!(U.sn||U.sc);
+function spSubjects(U){const G=spGroups(U),f=(k,s)=>{const a=sp2(s).fixed.slice();G.filter(g=>g.key.startsWith(k)).forEach(g=>g.cur.forEach(x=>{if(!a.includes(x))a.push(x)}));return a};return {niji:f('sn',U.sn),ct:f('sc',U.sc)}}
 const isKoku=u=>u&&u[1]!=='私立';
 // 学年から試験の年を出す
 function examYear(g){const d=new Date(),y=d.getFullYear()+(d.getMonth()>=3?1:0);return y+({高3:0,既卒:0,高2:1,高1:2}[g]??0)}
 function ctDateOf(y){const d=new Date(y,0,13);while(d.getDay()!==6)d.setDate(d.getDate()+1);return ymd(d)} // 1/13以降の最初の土曜（目安）
 // 選んだ大学・系統・選択科目 → 個別試験と共テの科目
 function univSubjects(U){const u=univFind(U.name);if(!u)return {niji:[],ct:[]};const sp=specParse(U.grp==='理系'?u[5]:u[4]);
+  if(hasSp(U)){const A=spSubjects(U),off=U.off||[],ex=(U.extra||[]).filter(x=>!off.includes(x)),ctx=U.ctOnly&&!isKoku(u);let N=A.niji.filter(x=>!off.includes(x)),C=A.ct.filter(x=>!off.includes(x));
+    if(!isKoku(u)&&U.ctUse&&!C.length)C=N.slice();if(ctx){C=[...new Set(C.concat(ex))];N=[]}else{N=[...new Set(N.concat(ex))];if(C.length)ex.forEach(x=>{if(!C.includes(x))C.push(x)})}return {niji:N,ct:C}}
   const niji=sp.fixed.slice();sp.groups.forEach((g,i)=>{const p=(U.pick||{})['n'+i]||PICKS[g.k].slice(0,g.n);p.slice(0,g.n).forEach(x=>{if(!niji.includes(x))niji.push(x)})});
   let ct=[];if(isKoku(u)){ct=['英語','数学','国語','情報'];
     if(U.grp==='理系'){const sci=niji.filter(x=>PICKS.理.includes(x));const s2=(U.pick||{}).cts||sci.concat(['物理','化学'].filter(x=>!sci.includes(x))).slice(0,2);ct.push(...s2.slice(0,2));ct.push(((U.pick||{}).ctso||['地理'])[0])}
@@ -2368,10 +2379,10 @@ const ANA=['国際教養大学','国際基督教大学','自治医科大学','�
    fac.txt 1行目＝日程・方式の名前の表。2行目から「大学=学部>学科:方式,共テ得点率,偏差値/2.5 …;学科…/学部…」 */
 let FAC=null,facP=null;
 function facLoad(){if(FAC)return Promise.resolve(FAC);if(facP)return facP;
-  facP=fetch('fac.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const L=t.split('\n'),raw={};L.slice(1).forEach(l=>{const i=l.indexOf('=');if(i>0)raw[l.slice(0,i)]=l.slice(i+1)});FAC={M:L[0].split('|'),raw,c:{}};return FAC}).catch(()=>{facP=null;return null});return facP}
+  facP=fetch('fac.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const L=t.split('\n'),raw={};L.slice(1).forEach(l=>{const i=l.indexOf('=');if(i>0)raw[l.slice(0,i)]=l.slice(i+1)});const sp=L.find(l=>l.startsWith('#SP|'));FAC={M:L[0].split('|'),SP:sp?sp.split('|').slice(1):[],raw,c:{}};return FAC}).catch(()=>{facP=null;return null});return facP}
 function facOf(n){if(!FAC||!FAC.raw[n])return null;if(FAC.c[n])return FAC.c[n];
   return FAC.c[n]=FAC.raw[n].split('/').map(s=>{const j=s.indexOf('>');return {f:s.slice(0,j),d:s.slice(j+1).split(';').filter(Boolean).map(x=>{const k=x.lastIndexOf(':');
-    return {d:x.slice(0,k),w:x.slice(k+1).split(' ').filter(Boolean).map(z=>{const [m,r,v]=z.split(',');return {w:FAC.M[+m]||'',r:+r||0,v:v?+v*2.5:0}})}})}})}
+    return {d:x.slice(0,k),w:x.slice(k+1).split(' ').filter(Boolean).map(z=>{const [m,r,v,n,c,dt]=z.split(',');return {w:FAC.M[+m]||'',r:+r||0,v:v?+v*2.5:0,n:n===undefined?null:n?FAC.SP[parseInt(n,36)]||'':'',c:c===undefined?null:c?FAC.SP[parseInt(c,36)]||'':'',dt:dt&&/^\d{4}$/.test(dt)?dt.slice(0,2)+'-'+dt.slice(2):''}})}})}})}
 const isCtW=w=>/^［共テ］|^共通テスト$/.test(w||''),ctOnlyW=w=>isCtW(w)&&!/併用|＋/.test(w);
 const wayLbl=w=>(w||'').replace(/^［共テ］/,'共テ利用 ')||'一般';
 const fmtV=v=>v?v.toFixed(1):'';
@@ -2397,6 +2408,10 @@ const facLine=U=>U&&U.dept!==undefined&&(U.bd||U.ctr)?`${U.fac||''}${U.dept?' '+
 function obUnivList(){const n=norm(OB.q||'');const L=UNIV.filter(u=>!n||norm(u[0]+(UAL[u[0]]||'')).includes(n)||u[0].startsWith('その他')).slice(0,n?30:UNIV.length);
   return L.map(u=>`<button type="button" class="hit" data-obu="${esc(u[0])}"><span><b>${esc(u[0])}</b><small>${ANA.includes(u[0])?'<em class="ana">穴場の難関</em>':''}${u[1]}・${LVN[u[2]]}レベル・${[u[4]&&'文系',u[5]&&'理系'].filter(Boolean).join('／')}${FAC&&FAC.raw[u[0]]?'・学部まで選べる':''}</small></span><span class="plus">›</span></button>`).join('')||'<p class="obhint">見つかりません。「その他の国公立大学」か「その他の私立大学」を選んでください</p>'}
 function obSubjInfo(){const U=OB.U,u=univFind(U.name),sp=specParse(U.grp==='理系'?u[5]:u[4]),{niji,ct}=univSubjects(U);
+  if(hasSp(U)){const ko=isKoku(u),G=spGroups(U);const grp=G.filter(g=>g.pool.length>g.n).map(g=>`<div class="obpk"><small>${g.ct?'共通テスト':ko?'個別試験':'試験'}で選ぶ科目（${g.n}つ）</small><div class="obchips">${g.pool.map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obpk="${g.key}:${g.n}:${x}" aria-pressed="${g.cur.includes(x)}">${x}</button>`).join('')}</div></div>`).join('');
+    const ctp=(U.ctOnly&&!ko?'<p class="obhint" style="text-align:left">共通テストの点だけで受ける方式なので、個別試験（赤本）は入れず、共通テストの過去問を中心にします</p>':!ko&&!isCtW(U.way)&&!sp2(U.sc).fixed.length&&!sp2(U.sc).groups.length?`<label class="obb" style="margin-top:8px"><input type="checkbox" id="obCtUse"${U.ctUse?' checked':''}><span>共通テスト利用も受ける<small>同じ科目で共テの過去問も計画に入れます</small></span></label>`:'')+'<p class="obhint" style="text-align:left">この学部・方式の試験科目は河合塾Kei-Netの2027年度入試の情報から入れました。最新は大学の募集要項で確かめてください</p>';
+    const act=new Set(niji.concat(ct)),adj=`<div class="obpk"><small>科目を自分で変える（押すと入れる・外す）</small><div class="obchips">${SUBJ.map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obsub="${x}" aria-pressed="${act.has(x)}">${x}</button>`).join('')}</div></div>`;
+    return {grp,ctp,adj,niji,ct}}
   const grp=sp.groups.map((g,i)=>{const cur=(U.pick||{})['n'+i]||PICKS[g.k].slice(0,g.n);return `<div class="obpk"><small>${isKoku(u)?'個別試験':'試験'}で選ぶ科目（${g.n}つ）</small><div class="obchips">${PICKS[g.k].map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obpk="n${i}:${g.n}:${x}" aria-pressed="${cur.includes(x)}">${x}</button>`).join('')}</div></div>`}).join('');
   let ctp='';if(isKoku(u)){const R=U.grp==='理系',key=R?'cts':'ctso',n=R?2:2,from=R?PICKS.理:PICKS.社,cur=ct.filter(x=>from.includes(x));
     ctp=`<div class="obpk"><small>共通テストの${R?'理科':'地歴・公民'}（2つ）</small><div class="obchips">${from.map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obpk="${key}:${n}:${x}" aria-pressed="${cur.includes(x)}">${x}</button>`).join('')}</div></div>`;
@@ -2405,7 +2420,7 @@ function obSubjInfo(){const U=OB.U,u=univFind(U.name),sp=specParse(U.grp==='理�
   else ctp=`<label class="obb" style="margin-top:8px"><input type="checkbox" id="obCtUse"${U.ctUse?' checked':''}><span>共通テスト利用も受ける<small>同じ科目で共テの過去問も計画に入れます</small></span></label>`;
   const act=new Set(niji.concat(ct)),adj=`<div class="obpk"><small>科目を自分で変える（英語を使わない方式など。押すと入れる・外す）</small><div class="obchips">${SUBJ.map(x=>`<button type="button" class="sch" style="${scv(x)}" data-obsub="${x}" aria-pressed="${act.has(x)}">${x}</button>`).join('')}</div></div>`;
   return {grp,ctp,adj,niji,ct}}
-function obTargetDates(){const u=univFind(OB.U.name),y=examYear(OB.grade),U=OB.U;return {ct:ctDateOf(y),end:OB.end||(U.ctOnly&&!isKoku(u)?ctDateOf(y):`${y}-${wayMD(u,U.way)}`)}}
+function obTargetDates(){const u=univFind(OB.U.name),y=examYear(OB.grade),U=OB.U;return {ct:ctDateOf(y),end:OB.end||(U.ctOnly&&!isKoku(u)?ctDateOf(y):`${y}-${U.dt||wayMD(u,U.way)}`)}}
 /* 設定を状態に反映（プレビューでも本番でも使う） */
 function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=obTargetDates();
   S.nick=OB.nick||S.nick;S.grade=OB.grade;S.univ={...U,date:dt.end};S.school=U.name+(U.fac?' '+U.fac:'')+(U.dept?' '+U.dept:'');
@@ -2495,7 +2510,7 @@ function renderOb(){
   else if(st===2){if(OB.U&&!OB.U.grp){const u=univFind(OB.U.name);h=`<h2>${esc(u[0])}の<span class="hl">どっち？</span></h2><div class="oblv">${[['文系',u[4]],['理系',u[5]]].filter(x=>x[1]).map(([g,sp])=>`<button type="button" data-obgr="${g}"><b>${g}</b><small>${isKoku(u)?'個別試験：':''}${esc(specParse(sp).fixed.concat(specParse(sp).groups.map(x=>x.k+x.n)).join('・'))}</small></button>`).join('')}</div><button type="button" class="ghost" data-obuc style="width:100%;min-height:44px">ほかの大学にする</button>`}
     else h=`<h2>志望校は<span class="hl">どこ？</span></h2><p class="obhint">ここから逆算して、合格までの参考書と毎日の計画を決めます</p><input id="obUq" class="obq" placeholder="大学名で探す（例：明治、阪大、穴場）" value="${esc(OB.q)}" autocomplete="off"><div class="obhits obul" id="obUl">${obUnivList()}</div>`}
   if(st===3){const I=obSubjInfo(),u=univFind(OB.U.name);
-    h=`<h2>受ける科目</h2><p class="obhint">${esc(u[0])}（${esc(OB.U.grp)}）の一般選抜の主な科目の<b>おすすめ</b>です。学部・方式（英語を使わない方式、共通テスト利用など）で科目は違うので、<b>下の「科目を自分で変える」で、どの科目も外したり足したりできます</b>。最終的には募集要項で確認してください</p>
+    h=`<h2>受ける科目</h2><p class="obhint">${hasSp(OB.U)?`${esc(u[0])} ${esc(OB.U.fac)}${OB.U.dept?' '+esc(OB.U.dept):''}・${esc(wayLbl(OB.U.way))}の試験科目を入れました。選べる科目は下で選んでください。<b>「科目を自分で変える」で外したり足したりもできます</b>。最終的には募集要項で確認してください`:`${esc(u[0])}（${esc(OB.U.grp)}）の一般選抜の主な科目の<b>おすすめ</b>です。学部・方式（英語を使わない方式、共通テスト利用など）で科目は違うので、<b>下の「科目を自分で変える」で、どの科目も外したり足したりできます</b>。最終的には募集要項で確認してください`}</p>
     ${OB.U.dept!==undefined&&facOf(OB.U.name)?`<div class="obfac"><small>学部・学科</small><b>${esc(OB.U.fac)}${OB.U.dept?' '+esc(OB.U.dept):''}</b><small>${isKoku(u)?'日程':'方式'}</small><b>${esc(wayLbl(OB.U.way))}（本番の目安 ${fmtD(obTargetDates().end)}）</b><small>目標（河合塾 2027年度入試ボーダー）</small><b class="facv">${OB.U.bd?'偏差値 '+fmtV(OB.U.bd):''}${OB.U.bd&&OB.U.ctr?'・':''}${OB.U.ctr?'共テ '+OB.U.ctr+'%':''}</b><button type="button" class="ghost" data-obrefac>学部・日程を選び直す</button></div>`
       :`<input id="obFac" class="obq" placeholder="学部（例：経済学部）※なくてもOK" value="${esc(OB.U.fac||'')}" maxlength="20">`}
     ${u[4]&&u[5]?`<div class="obpk"><small>科目の型</small><div class="obchips">${['文系','理系'].map(g=>`<button type="button" data-obgr="${g}" aria-pressed="${OB.U.grp===g}">${g}</button>`).join('')}</div></div>`:''}${I.grp}${I.ctp}${I.adj}
@@ -2572,7 +2587,7 @@ document.addEventListener('click',e=>{
     else if(d.obsub){const v=d.obsub,U=OB.U,I=univSubjects(U),on=I.niji.includes(v)||I.ct.includes(v);U.off=(U.off||[]).filter(x=>x!==v);U.extra=(U.extra||[]).filter(x=>x!==v);
       if(on){if(I.niji.concat(I.ct).filter(x=>x!==v).length<1){toast('科目を1つは残してください');return}U.off.push(v)}else U.extra.push(v)}
     else if(d.obpk){const [k,n,v]=d.obpk.split(':'),P=OB.U.pick=OB.U.pick||{},I=univSubjects(OB.U);
-      let cur=P[k]||(k==='cts'?I.ct.filter(s=>PICKS.理.includes(s)):k==='ctso'?I.ct.filter(s=>PICKS.社.includes(s)):(()=>{const u=univFind(OB.U.name),g=specParse(OB.U.grp==='理系'?u[5]:u[4]).groups[+k.slice(1)];return PICKS[g.k].slice(0,g.n)})());
+      let cur=P[k]||(/^s[nc]\d/.test(k)?(spGroups(OB.U).find(g=>g.key===k)||{cur:[]}).cur:k==='cts'?I.ct.filter(s=>PICKS.理.includes(s)):k==='ctso'?I.ct.filter(s=>PICKS.社.includes(s)):(()=>{const u=univFind(OB.U.name),g=specParse(OB.U.grp==='理系'?u[5]:u[4]).groups[+k.slice(1)];return PICKS[g.k].slice(0,g.n)})());
       cur=cur.includes(v)?cur.filter(s=>s!==v):[...cur,v];if(cur.length>+n)cur=cur.slice(-n);if(!cur.length)return;P[k]=cur}
     const sy=$('#ob').scrollTop;renderOb();$('#ob').scrollTop=sy;return}
   const cl=e.target.closest('[data-obcl]');if(cl){const [i,l]=cl.dataset.obcl.split(':');OB.customs[+i].lv=+l;$('#obChosen').innerHTML=obChosenHTML();return}
@@ -2590,7 +2605,7 @@ document.addEventListener('click',e=>{
   else if('obfback' in d){OB.fsel=0}
   else if('obfskip' in d){const u=univFind(OB.U.name);OB.U={name:u[0],grp:u[4]&&u[5]?'':(u[4]?'文系':'理系'),fac:'',pick:{}};OB.target=u[2];OB.end='';if(OB.U.grp)OB.step=3}
   else if(d.obw){const u=univFind(OB.U.name),[fi,di,wi]=d.obw.split(':').map(Number),fa=facOf(u[0])[fi],de=fa.d[di],x=de.w[wi],ko=isKoku(u),g=grpGuess(u,fa.f,de.d);
-    OB.U={name:u[0],grp:g,fac:fa.f,dept:de.d,way:x.w,bd:x.v,ctr:x.r,ctOnly:!ko&&ctOnlyW(x.w),ctUse:!ko&&isCtW(x.w)&&!ctOnlyW(x.w),pick:{}};
+    OB.U={name:u[0],grp:g,fac:fa.f,dept:de.d,way:x.w,bd:x.v,ctr:x.r,ctOnly:!ko&&ctOnlyW(x.w),ctUse:!ko&&isCtW(x.w)&&!ctOnlyW(x.w),pick:{}};if(x.n!==null&&(x.n||x.c)){OB.U.sn=x.n;OB.U.sc=x.c}if(x.dt)OB.U.dt=x.dt;
     OB.target=tgtOf(u,x);OB.end='';OB.fsel=0;OB.step=3;$('#ob').scrollTop=0}
   else if('obrefac' in d){OB.U.fs=1;OB.fsel=0;OB.step=2}
   else if('obuc' in d){OB.U=null}
