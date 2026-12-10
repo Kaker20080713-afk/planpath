@@ -1029,6 +1029,7 @@ input,select,textarea{background:#fff;border-radius:14px!important;border-color:
 .roadp li{position:relative}.roadp li::before{content:"";position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--indigo);border:3px solid #fff;box-shadow:0 0 0 1px var(--indigo)}
 .rpt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rpt b{font-size:15px;color:var(--navy)}.rpt small{color:var(--sub);font-size:12px;white-space:nowrap}
 .rpb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}.rpb .cov.xs{width:34px}.rpb small{font-size:11px;color:var(--sub)}
+.goalh{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card2,#f3f2fb);text-align:left}.goalh small{display:block;font-size:12px;color:var(--sub)}.goalh>b{font-size:20px}.goalh p{font-size:13px;margin:6px 0 0}.goalh p.ng{color:#c0392b}.goalh summary{font-size:12px;color:var(--sub);margin-top:6px;cursor:pointer}
 .roadn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.roadn div{border-radius:14px;padding:8px 10px;background:#f6f5fa}.roadn small{display:block;font-size:11px;color:var(--sub)}.roadn b{font-size:17px;color:var(--navy)}
 .roadv{font-size:13px;font-weight:800;margin:8px 0 0}.roadv.ok{color:#16a34a}.roadv.tight{color:#d97706}.roadv.ng{color:#e5484d}
 .lvch button{min-height:36px;padding:4px 12px;font-size:13px}.lvch{margin-top:4px}.obc{align-items:flex-start}.obcs select{width:auto;min-height:34px;padding:2px 8px;margin:4px 0 2px;font-size:14px}.obcl{display:flex;gap:4px;flex-wrap:wrap}
@@ -2316,15 +2317,15 @@ const CTKEY={英語:['er','el'],数学:['m1','m2'],国語:['jp'],日本史:['jh'
 /* ---------- 合格までのルート（自前の目安。レベル1=基礎 2=標準・共テ 3=MARCH・地方国立 4=早慶・難関国立） ---------- */
 // [参考書id, 段階, 条件] 条件: ct=共テで使う教科だけ / w=国公立の記述対策 / R=理系だけ / B=文系だけ
 const ROUTE={
- 英語:[['e0',1],['e4',1],['e37',1],['e44',1],['e3',2],['e23',2],['e5',2],['e7',2],['e10',2],['e8',3],['e11',3],['e55',3,'w'],['e17',4],['e6',4],['e9',4],['e12',4],['e60',2,'ct'],['e59',2,'ct']],
- 数学:[['m7',1],['m8',1],['m1',2],['m2',2],['m11',2,'R'],['m12',2],['m17',3],['m15',3,'R'],['m5',4,'B'],['m20',4,'R'],['m21',4,'R'],['m27',2,'ct'],['m28',2,'ct']],
- 国語:[['k18',1],['k1',1,'v'],['k2',1,'v'],['k3',1,'v'],['k19',2],['k5',2],['k4',2],['k32',2],['k6',3],['k12',3],['k20',4],['k13',4],['k16',4,'w'],['k26',2,'ct']],
+ 英語:[['e0',1],['e4',1],['e37',1],['e44',1],['e3',2],['e23',2],['e5',2],['e7',2],['e10',2],['e8',3],['e11',3],['e55',3,'w'],['e17',4],['e6',4],['e9',4],['e12',4],['e42',4,'T'],['e51',4,'T'],['e58',4,'T'],['e43',4,'TT'],['e60',2,'ct'],['e59',2,'ct']],
+ 数学:[['m7',1],['m8',1],['m1',2],['m2',2],['m11',2,'R'],['m12',2],['m17',3],['m15',3,'R'],['m5',4,'B'],['m20',4,'R'],['m21',4,'R'],['m26',4,'T'],['m32',4,'TR'],['m35',4,'TR'],['m25',4,'TT'],['m27',2,'ct'],['m28',2,'ct']],
+ 国語:[['k18',1],['k1',1,'v'],['k2',1,'v'],['k3',1,'v'],['k19',2],['k5',2],['k4',2],['k32',2],['k6',3],['k12',3],['k20',4],['k13',4],['k16',4,'w'],['k25',4,'T'],['k33',4,'T'],['k26',2,'ct']],
  日本史:[['j4',1],['j2',2],['j6',2],['j8',3],['j9',4],['j10',2,'ct']],
  世界史:[['w4',1],['w2',2],['w6',2],['w8',3],['w9',4],['w10',2,'ct']],
  地理:[['g1',1],['g2',1],['g3',2],['g4',2,'ct']],
  政治経済:[['s1',1],['s2',2],['s3',2,'ct']],
  倫理:[['t1',1],['t2',2],['t3',2,'ct']],
- 物理:[['p1',1],['p2',1],['p3',2],['p8',3],['p4',4],['p10',2,'ct']],
+ 物理:[['p1',1],['p2',1],['p3',2],['p8',3],['p4',4],['p9',4,'T'],['p10',2,'ct']],
  化学:[['c1',1],['c7',1],['c8',1],['c9',2],['c2',3],['c3',4],['c11',2,'ct']],
  生物:[['b1',1],['b2',2],['b3',3],['b7',4],['b5',2,'ct']],
  地学:[['d1',1],['d2',2],['d3',2,'ct']],
@@ -2339,10 +2340,18 @@ const devOf=s=>{const d=(S.dev||{})[s];return d>0?d:devFromCur(S.cur||2)};
 const preDays=(d,kind)=>kind==='ct'?(d>=65?160:d>=60?140:d>=55?110:75):(d>=70?270:d>=65?240:d>=60?200:d>=55?160:d>=50?135:120);
 const pastStart=(d,target)=>devLv(d)>target?9999:preDays(d,'u'); // 志望レベルより実力が上の教科は、参考書を飛ばして今日から過去問
 const roundsFor=(b,d)=>{const base=defRounds(b),m=d-BOOKLOW[b.lv||2];if(/共通テスト|過去問|リスニング/.test(b.cat))return 1;return Math.max(1,Math.min(3,base+(m<0?1:0)-(m>=8?1:0)))};
-function routeFor(U,dev,target){const {niji,ct}=univSubjects(U),u=univFind(U.name),R=U.grp==='理系',out=[];
+/* 最難関の判定と、合格者の自習時間の目安（学校の授業を除く・高1から入試まで）
+   出典：東大生50人の学年別の自習時間（スタディサプリ進路 2022、合計すると約4,300時間）、東大は高校3年間で4,000〜5,000時間（プレジデント）、
+   医学部は5,000時間以上（アガルート）、東大理三の合格者の4割が通う鉄緑会は宿題だけで週30時間（現代ビジネス）、早慶上理は学校以外に2,800時間・日東駒専は1,800〜2,000時間（じゅけラボ）。
+   上位（MARCH・地方国立上位）の2,500時間は間の値をとったPlanPathの目安 */
+const isMed=U=>{const t=(U&&((U.fac||'')+' '+(U.dept||'')))||'';return /医学|医科|^医|（医/.test(t)&&!/獣医|看護|保健|検査|放射|療法|栄養|医療|歯/.test(t)||/自治医科|産業医科/.test((U&&U.name)||'')&&/医/.test(t)};
+function tierOf(U){if(!U)return 0;const u=univFind(U.name),k=isKoku(u),v=U.bd||0,m=isMed(U);if(v>=72.5||m&&v>=70)return 2;if(m||k&&(v>=67.5||/^(東京大学|京都大学)$/.test(U.name)))return 1;return 0}
+const TIERN=['','東大・京大・医学部レベル','東大理三・京大医などの最難関'];
+function studyGoalH(U,target){const t=tierOf(U);if(t===2)return 6000;if(t===1)return isMed(U)?5000:4500;return [0,1200,2000,2500,3000][target||2]}
+function routeFor(U,dev,target){const {niji,ct}=univSubjects(U),u=univFind(U.name),R=U.grp==='理系',out=[],tier=tierOf(U);
   [...new Set(niji.concat(ct))].forEach(s=>{const inN=niji.includes(s),cap=inN?target:Math.min(target,2),d=(dev&&dev[s])||50,lo=devLv(d);
     (ROUTE[s]||[]).forEach(([id,lv,c])=>{if(c==='ct'){if(ct.includes(s))out.push(id);return}
-      if(c==='v'){if(d<58&&lv<=cap)out.push(id);return}if(c==='w'&&!(isKoku(u)&&inN&&target>=3))return;if(c==='R'&&!R)return;if(c==='B'&&R)return;
+      if(c==='v'){if(d<58&&lv<=cap)out.push(id);return}if(c==='w'&&!(isKoku(u)&&inN&&target>=3))return;if(c==='T'&&!(tier>=1&&inN))return;if(c==='TT'&&!(tier>=2&&inN))return;if(c==='TR'&&!(tier>=1&&inN&&R))return;if(c==='R'&&!R)return;if(c==='B'&&R)return;
       const bk=DATA.find(x=>x.id===id),vo=bk&&/単語|熟語|一問一答/.test(bk.cat);
       if(lv>=(vo?Math.max(1,lo-2):lo)&&lv<=cap)out.push(id)})});
   return out}
@@ -2434,18 +2443,19 @@ function obApply(){const U=OB.U,u=univFind(U.name),{niji,ct}=univSubjects(U),dt=
   const rt=routeFor(U,S.dev,S.target),own=OB.chosen.filter(id=>OB.stat[id]!=='done');
   const ownKey=new Set(own.map(id=>{const b=DATA.find(x=>x.id===id);return b?b.s+'|'+b.cat+'|'+b.lv:''}));
   rt.forEach(id=>{const b=DATA.find(x=>x.id===id);if(!b||ownKey.has(b.s+'|'+b.cat+'|'+b.lv)&&!own.includes(id))return;S.sel[id]={...(S.sel[id]||{}),on:true}});
-  rt.forEach(id=>{if(own.includes(id))return;const b=DATA.find(x=>x.id===id);if(b&&S.sel[id]&&S.sel[id].on)S.sel[id].r=roundsFor(b,S.dev[b.s]||50)});
+  const tr=tierOf(U);rt.forEach(id=>{if(own.includes(id))return;const b=DATA.find(x=>x.id===id);if(b&&S.sel[id]&&S.sel[id].on)S.sel[id].r=Math.min(3,roundsFor(b,S.dev[b.s]||50)+(tr>=2&&b.lv>=3&&!/単語|熟語|一問一答|過去問|共通テスト/.test(b.cat)?1:0))});
   own.forEach(id=>{const b=DATA.find(x=>x.id===id);S.sel[id]={...(S.sel[id]||{}),on:true};if(b&&!S.subj.includes(b.s))S.subj.push(b.s)});
   OB.chosen.filter(id=>OB.stat[id]==='done').forEach(id=>{S.fin[id]=true;S.sel[id]={...(S.sel[id]||{}),on:false}});
   OB.customs.forEach(c=>{if(S.custom.some(x=>x.name===c.name))return;const id='u'+Math.random().toString(36).slice(2,8);S.custom.push({id,s:c.s,cat:'参考書',name:c.name,lv:c.lv||2,unit:'ページ',n:200,min:4,custom:true});S.sel[id]={on:true,r:1}});
   // 過去問：共テ（使う科目）と志望校の赤本
   S.plan=null;Object.keys(CTP).forEach(s=>CTP[s].forEach(([k,l,d])=>{const on=ct.includes(s),p=((S.ct||{}).parts||{})[k];if(on||(p&&p.on))ctSet(k,s,l,d,on,6,1)}));
   S.custom=S.custom.filter(b=>{if(b.kind==='univ'){delete S.sel[b.id];return false}return true});
-  niji.forEach(sj=>univAdd(U.name,sj,S.target>=4?8:6,nijiMin(sj,S.type)));
+  niji.forEach(sj=>univAdd(U.name,sj,[6,15,20][tierOf(U)]>6?[6,15,20][tierOf(U)]:S.target>=4?8:6,nijiMin(sj,S.type)));
   obTrim(own)}
 /* 使える時間に収まらないときは、周回を減らし、優先度の低い本（レベルの高い本）から外す。暗記もの・自分で選んだ本は残す */
 let lastTrim={n:0,r:0};
-function obTrim(own){lastTrim={n:0,r:0};try{
+function obTrim(own){lastTrim={n:0,r:0};if(tierOf(S.univ)>=1)return; // 最難関は本を減らさない（本当に必要な量を見せる）
+  try{
   const ratio=()=>{S.plan=autoPlan();const r=roadInfo(S.plan,expand());return r&&r.avail?r.need/r.avail:0},V=/単語|熟語|一問一答/;
   const cand=()=>Object.keys(S.sel).filter(id=>{const b=bookById(id);return b&&S.sel[id].on&&!b.kind&&!isPast(b)&&!own.includes(id)});
   let g=0;while(ratio()>.92&&g++<4){let ch=0;cand().forEach(id=>{const r=S.sel[id].r||bookById(id).rounds||1;if(r>1){S.sel[id].r=r-1;ch++;lastTrim.r++}});if(!ch)break}
@@ -2465,11 +2475,16 @@ function roadInfo(P,X0){if(!P||!P.items)return null;const it=P.items.map(x=>({..
   if(uvI.length)ph.push([`${(S.univ||{}).name||'志望校'}の過去問`,mn(uvI,'start'),S.end,uvI.map(x=>x.b)]);
   return {ph,need,avail,over:X0.over||0,books:it.filter(x=>!isPast(x.b)).map(x=>x.b)}}
 function roadHTML(r,full){if(!r)return '';const H=m=>Math.round(m/60).toLocaleString(),pct=r.avail?r.need/r.avail:9;
-  const dl=Math.max(1,(parse(S.end)-parse(TODAY))/864e5),add=Math.ceil(r.over/dl/10)*10;const v=pct>1.6?['ng',`残り${Math.round(dl)}日では入りきらない量です（約${H(r.over)}時間オーバー）。目標レベルを1つ下げるか、今の実力をもう一度選び直してください`]:r.over>60?['ng',`今の勉強時間だと約${H(r.over)}時間たりません。1日あと${hm(add)}ふやすか、ルートを少し減らしましょう`]:pct>.9?['tight','ほぼぎりぎり。毎日のノルマを守れば間に合います']:['ok','この時間なら、余裕をもって間に合います'];
+  const dl=Math.max(1,(parse(S.end)-parse(TODAY))/864e5),add=Math.ceil(r.over/dl/10)*10;const v=pct>1.6?['ng',`残り${Math.round(dl)}日では入りきらない量です（約${H(r.over)}時間オーバー）。${tierOf(S.univ)>=1?'この大学を目指すなら、1日に勉強できる時間をふやしてください（下の目安も見てください）':'目標レベルを1つ下げるか、今の実力をもう一度選び直してください'}`]:r.over>60?['ng',`今の勉強時間だと約${H(r.over)}時間たりません。1日あと${hm(add)}ふやすか、ルートを少し減らしましょう`]:pct>.9?['tight','ほぼぎりぎり。毎日のノルマを守れば間に合います']:['ok','この時間なら、余裕をもって間に合います'];
   return `<div class="road">${full?'':`<div class="roadh"><b>${esc(S.school||'志望校')}</b>まで</div>`}${facLine(S.univ)?`<div class="roadt">${esc(facLine(S.univ))}</div>`:''}
     <div class="roadd"><div><small>共通テスト</small><b>${S.subj.some(s=>CTKEY[s]&&((S.ct||{}).parts||{})[CTKEY[s][0]]?.on)?fmtD(ctDate()):'—'}</b></div><div><small>本番（目安）</small><b>${fmtD(S.end)}</b></div><div><small>あと</small><b>${Math.max(0,Math.round((parse(S.end)-parse(TODAY))/864e5))}<i>日</i></b></div></div>
     <ol class="roadp">${r.ph.map(([t,a,z,bs])=>`<li><div class="rpt"><b>${esc(t)}</b><small>${fmtD(a)}〜${fmtD(z)}</small></div>${full?`<div class="rpb">${bs.slice(0,12).map(b=>cover(b,'xs')).join('')}${bs.length>12?`<small>ほか${bs.length-12}冊</small>`:''}</div>`:''}</li>`).join('')}<li><div class="rpt"><b>🌸 合格</b><small>${fmtD(S.end)}</small></div></li></ol>
-    <div class="roadn ${v[0]}"><div><small>合格までに必要な勉強</small><b>約${H(r.need)}時間</b></div><div><small>使える時間</small><b>約${H(r.avail)}時間</b></div></div><p class="roadv ${v[0]}">${v[1]}</p></div>`}
+    <div class="roadn ${v[0]}"><div><small>参考書・過去問の勉強</small><b>約${H(r.need)}時間</b></div><div><small>使える時間</small><b>約${H(r.avail)}時間</b></div></div><p class="roadv ${v[0]}">${v[1]}</p>${goalHTML(r)}</div>`}
+function goalHTML(r){const U=S.univ;if(!U)return '';const g=studyGoalH(U,S.target),t=tierOf(U),d0=parse(S.end),hs=new Date(d0.getFullYear()-3,3,1),all=Math.max(1,(d0-hs)/864e5),left=Math.min(1,Math.max(0,(d0-parse(TODAY))/864e5/all)),gl=Math.round(g*left/100)*100,need=Math.round(r.need/60),av=Math.round(r.avail/60),dl=Math.max(1,(d0-parse(TODAY))/864e5),add=Math.ceil((gl-av)/dl*6)/6;
+  return `<div class="goalh"><small>合格者が入試までに積み上げる自習時間の目安（学校の授業を除く）${t?'・'+TIERN[t]:''}</small><b>約${g.toLocaleString()}時間</b><small>高1の4月からの合計。今日から本番までの分は約${gl.toLocaleString()}時間</small>
+    ${av<gl*.9?`<p class="ng"><b>今の予定の「使える時間」（約${av.toLocaleString()}時間）は、この目安より約${Math.max(0,gl-av).toLocaleString()}時間少ないです。</b>本気でここを目指すなら、1日あたりあと約${hm(Math.round(add*60))}ふやす計算です。設定の「勉強できる時間」を見直してください。</p>`:''}
+    ${need<gl*.85?`<p>上の参考書・過去問だけでは約${Math.max(0,gl-need).toLocaleString()}時間たりません。この差は、学校の授業の予習・復習、模試の解き直し、過去問の2周目・3周目にあてる時間です。毎日の計画より多めに勉強するつもりでいてください。</p>`:''}
+    <details><summary>この目安の出どころ</summary><p>東大生50人の学年別の自習時間（スタディサプリ進路、合計で約4,300時間）、東大は高校3年間で4,000〜5,000時間（プレジデント）、医学部は5,000時間以上（アガルート）、東大理三の合格者の4割が通う鉄緑会は宿題だけで週30時間（現代ビジネス）、早慶上理は学校以外に約2,800時間・日東駒専は1,800〜2,000時間（じゅけラボ）。中堅・上位の値はその間をとったPlanPathの目安です。人によって大きく違います。</p></details></div>`}
 function renderRoadmap(){const el=$('#roadmap');if(!el)return;if(!S.univ||!S.plan){el.hidden=false;el.innerHTML=`<div class="panel bigcta"><h2>志望校から計画を作る</h2><p>志望校と今の偏差値を入れるだけで、合格までの参考書・日ごとの勉強・過去問の時期まで逆算します。</p><button type="button" class="pri bigplan" data-rechoose>🎯 志望校を決めて計画を作る</button></div>`;return}
   el.hidden=false;el.innerHTML=`<div class="panel">${roadHTML(roadInfo(S.plan,X),false)}<button type="button" class="pri bigplan" data-rechoose style="margin-top:12px">🎯 志望校から計画を作り直す</button></div>`}
 
